@@ -165,7 +165,7 @@ sistema-agendamiento/
 │   └── types/                # Tipos de TypeScript
 ├── supabase/
 │   └── migrations/           # Cambios de la base de datos
-├── docs/                     # Alcance, requisitos y diagramas
+├── docs/                     # Documentación inicial (01 a 09)
 ├── .env.example              # Variables sin claves reales
 └── README.md
 ```
@@ -229,7 +229,7 @@ CRON_SECRET=
 1. Subir el repositorio a GitHub.
 2. Importar el proyecto en **Vercel**.
 3. Cargar las variables de entorno.
-4. Cada cambio unido a `main` se publica automáticamente.
+4. Cada release que pasa a `main` se publica automáticamente.
 
 ## 👥 Equipo y organización
 
@@ -240,32 +240,58 @@ CRON_SECRET=
 | **C** (nombre) | Sesión, cancelar y reagendar | Documentación |
 | **D** (nombre) | Correos, WhatsApp y recordatorios | Despliegue |
 
-### 🌿 Flujo de ramas
+### 🌿 Flujo de ramas (SourceTree)
 
-```text
-main                  ← solo código estable
-└── develop           ← aquí se junta todo
-    ├── feature/agendar
-    ├── feature/panel
-    ├── feature/gestion-citas
-    └── feature/avisos
+```mermaid
+flowchart LR
+    B[base-inicial] --> P1[ramas personales]
+    P1 --> R[release/semana-NN]
+    R --> T{¿Funciona?}
+    T -- Sí --> M[main]
+    T -- No --> F[Se corrige en el release<br/>y se trabaja otra semana]
+    F --> T
 ```
+
+1. Cada integrante crea su rama **desde `base-inicial`** (después, desde la versión más reciente de `main`).
+2. El nombre sigue el formato **`nombre-inicialapellido-AAAA-MM-DD-descripcion`**, por ejemplo `camila-p-2026-12-14-agendamiento-calendario`.
+3. Al terminar la semana, todas las ramas se unen en **`release/semana-NN`**.
+4. Se revisa que todo funcione. Si funciona, el release se une a **`main`**.
+5. Si hay errores, se siguen corrigiendo en el release y se trabaja otras semanas con él.
 
 **Reglas**
 
-- Pull requests pequeños y frecuentes.
-- Cada pull request lo revisa otro integrante.
-- Antes de subir, traer los últimos cambios de `develop`.
+- Nadie sube directo a `main`.
+- Una rama, una tarea.
+- Antes de unir, traer los últimos cambios y resolver conflictos en tu rama.
 - Avisar al grupo antes de cambiar una tabla.
+- El responsable de release rota cada semana.
 
 **Mensajes de commit:** `feat:` nueva función · `fix:` corrección · `docs:` documentación · `test:` pruebas.
 
+> 📘 Guía completa con pasos de SourceTree en [`docs/09-guia-de-ramas.md`](docs/09-guia-de-ramas.md).
+
+## 📚 Documentación
+
+| N.º | Documento |
+|---|---|
+| 01 | [Acta de reunión y alcance](docs/01-acta-reunion-y-alcance.md) |
+| 02 | [Requisitos](docs/02-requisitos.md) |
+| 03 | [Casos de uso](docs/03-casos-de-uso.md) |
+| 04 | [Diagramas de flujo](docs/04-diagrama-de-flujo.md) |
+| 05 | [Modelo de datos y diccionario](docs/05-modelo-datos.md) |
+| 06 | [Arquitectura](docs/06-arquitectura.md) |
+| 07 | [Mockups](docs/07-mockups.md) |
+| 08 | [Plan de trabajo](docs/08-plan-de-trabajo.md) |
+| 09 | [Guía de ramas con SourceTree](docs/09-guia-de-ramas.md) |
+
 ## 🗺️ Roadmap
 
-- [ ] **Etapa 0:** alcance, requisitos, diagramas y mockups
-- [ ] **Etapa 1:** repositorio, proyecto base, tablas y primer despliegue
-- [ ] **Etapa 2:** agendamiento, panel, gestión de citas y avisos en paralelo
-- [ ] **Etapa 3:** integración, pruebas, despliegue final y demo
+- [ ] **Semana 0:** documentación inicial y rama `base-inicial`
+- [ ] **Semana 1:** proyecto base, tablas y primer despliegue
+- [ ] **Semanas 2 y 3:** las 4 funcionalidades en paralelo
+- [ ] **Semana 4:** integración y pruebas
+- [ ] **Semana 5:** despliegue final, manual y demo
+- [ ] **Semanas extra:** solo si un release tiene errores
 
 **Ideas a futuro:** pagos en línea, varios profesionales, varias sucursales, aplicación móvil.
 
@@ -277,3 +303,8 @@ El sistema guarda nombre, teléfono y correo de los clientes. Se piden con conse
 
 Distribuido bajo la licencia **MIT**.
 
+<div align="center">
+
+Hecho con ☕ y mucho `git merge` por el equipo.
+
+</div>

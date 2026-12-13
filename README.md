@@ -277,8 +277,3 @@ El sistema guarda nombre, teléfono y correo de los clientes. Se piden con conse
 
 Distribuido bajo la licencia **MIT**.
 
-<div align="center">
-
-Hecho con ☕ y mucho `git merge` por el equipo.
-
-</div>

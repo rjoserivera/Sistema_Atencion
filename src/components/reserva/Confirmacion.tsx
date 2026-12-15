@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { DURACION_CITA_MINUTOS } from './datos-mock';
-import type { DatosCliente } from './FormularioDatos';
+import type { DatosCliente, ResultadoCita } from './FormularioDatos';
 import type { SeleccionFechaHora } from './SelectorFechaHora';
 import { aHora, aInstanteUTC, aMinutos, conMayusculaInicial, fechaLarga } from './fechas';
 
 interface ConfirmacionProps {
   seleccion: SeleccionFechaHora;
   datos: DatosCliente;
+  cita?: ResultadoCita | null;
 }
 
 const TITULO_EVENTO = 'Cita reservada';

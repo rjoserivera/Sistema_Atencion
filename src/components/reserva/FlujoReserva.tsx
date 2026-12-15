@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Confirmacion } from './Confirmacion';
-import { DATOS_VACIOS, FormularioDatos, type DatosCliente } from './FormularioDatos';
+import { DATOS_VACIOS, FormularioDatos, type DatosCliente, type ResultadoCita } from './FormularioDatos';
 import { SelectorFechaHora, type SeleccionFechaHora } from './SelectorFechaHora';
 
 const TOTAL_PASOS = 3;
@@ -31,6 +31,8 @@ export function FlujoReserva() {
   const [paso, setPaso] = useState<Paso>(1);
   const [seleccion, setSeleccion] = useState<SeleccionFechaHora | null>(null);
   const [datos, setDatos] = useState<DatosCliente>(DATOS_VACIOS);
+  const [cita, setCita] = useState<ResultadoCita | null>(null);
+  const [avisoHoraOcupada, setAvisoHoraOcupada] = useState(false);
   const indicadorRef = useRef<HTMLParagraphElement>(null);
   const pasoAnterior = useRef<Paso>(paso);
   // Copias para leer el estado dentro del evento del historial.
@@ -97,16 +99,24 @@ export function FlujoReserva() {
       </header>
 
       {paso === 1 && (
-        <SelectorFechaHora
-          seleccionInicial={seleccion}
-          onContinuar={(nueva) => {
-            setSeleccion(nueva);
-            haySeleccion.current = true;
-            setPaso(2);
-            window.history.pushState(null, '', urlDelPaso(2));
-            subirAlInicio();
-          }}
-        />
+        <>
+          {avisoHoraOcupada && (
+            <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
+              Ese horario acaba de ser reservado. Elige otra hora.
+            </div>
+          )}
+          <SelectorFechaHora
+            seleccionInicial={seleccion}
+            onContinuar={(nueva) => {
+              setSeleccion(nueva);
+              setAvisoHoraOcupada(false);
+              haySeleccion.current = true;
+              setPaso(2);
+              window.history.pushState(null, '', urlDelPaso(2));
+              subirAlInicio();
+            }}
+          />
+        </>
       )}
 
       {paso === 2 && seleccion && (
@@ -116,11 +126,20 @@ export function FlujoReserva() {
             datos={datos}
             onCambiarDatos={setDatos}
             onCambiarSeleccion={volverAElegirHora}
-            onConfirmar={(confirmados) => {
+            onHoraOcupada={() => {
+              // CU02 A1: el bloque se ocupó mientras el usuario llenaba el formulario.
+              setAvisoHoraOcupada(true);
+              setSeleccion(null);
+              haySeleccion.current = false;
+              setPaso(1);
+              window.history.replaceState(null, '', urlDelPaso(1));
+              subirAlInicio();
+            }}
+            onConfirmar={(confirmados, citaCreada) => {
               setDatos(confirmados);
+              setCita(citaCreada);
               confirmada.current = true;
               setPaso(3);
-              // Reemplaza M02 en el historial: Atrás no vuelve al formulario ya enviado.
               window.history.replaceState(null, '', urlDelPaso(3));
               subirAlInicio();
             }}
@@ -130,7 +149,7 @@ export function FlujoReserva() {
 
       {paso === 3 && seleccion && (
         <div className="mx-auto w-full max-w-xl">
-          <Confirmacion seleccion={seleccion} datos={datos} />
+          <Confirmacion seleccion={seleccion} datos={datos} cita={cita} />
         </div>
       )}
     </div>

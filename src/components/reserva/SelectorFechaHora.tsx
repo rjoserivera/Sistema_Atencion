@@ -1,20 +1,69 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Calendario } from './Calendario';
 import { GrillaHoras } from './GrillaHoras';
-import { DURACION_CITA_MINUTOS, bloquesDelDia, proximaHoraLibre, tieneHorasLibres } from './datos-mock';
+import { DURACION_CITA_MINUTOS } from './datos-mock';
 import {
   aHora,
   aMinutos,
   conMayusculaInicial,
+  diaSemana,
   fechaCorta,
   fechaLarga,
   mesesEntre,
   partesFecha,
+  sumarDias,
   sumarMeses,
+  type AhoraSantiago,
 } from './fechas';
 import { useAhoraSantiago } from './useAhoraSantiago';
+import { useDisponibilidad } from './useDisponibilidad';
+
+const ANTICIPACION_MINIMA_MINUTOS = 120;
+const DIAS_BUSQUEDA_PROXIMA = 60;
+
+/**
+ * Verificación rápida en el cliente: ¿vale la pena pedir disponibilidad para
+ * este día? Solo descarta fines de semana y días claramente pasados.
+ * La API hace la comprobación definitiva (feriados, horario, bloques ocupados).
+ */
+function esDiaReservableCliente(fecha: string, ahora: AhoraSantiago): boolean {
+  const dia = diaSemana(fecha);
+  if (dia === 0 || dia === 6) return false;
+  if (fecha < ahora.fecha) return false;
+  if (fecha === ahora.fecha) {
+    // Hoy: solo si quedan más de ANTICIPACION_MINIMA_MINUTOS hasta el cierre (18:00)
+    return ahora.minutos + ANTICIPACION_MINIMA_MINUTOS < 18 * 60;
+  }
+  return true;
+}
+
+/**
+ * Busca la primera hora libre llamando a la API, día a día desde hoy.
+ * Se llama solo una vez al montar el componente; el resultado se muestra como atajo.
+ */
+async function buscarProximaHora(
+  ahora: AhoraSantiago,
+  signal: AbortSignal,
+): Promise<{ fecha: string; hora: string } | null> {
+  for (let i = 0; i < DIAS_BUSQUEDA_PROXIMA; i++) {
+    const fecha = sumarDias(ahora.fecha, i);
+    if (!esDiaReservableCliente(fecha, ahora)) continue;
+    try {
+      const res = await fetch(`/api/disponibilidad?fecha=${fecha}`, { signal });
+      if (!res.ok) continue;
+      const json = await res.json();
+      const libre = (json.bloques as { hora: string; estado: string }[]).find(
+        (b) => b.estado === 'libre',
+      );
+      if (libre) return { fecha, hora: libre.hora };
+    } catch {
+      break;
+    }
+  }
+  return null;
+}
 
 export interface SeleccionFechaHora {
   /** "AAAA-MM-DD" */
@@ -31,24 +80,33 @@ interface SelectorFechaHoraProps {
 /** M01 · Elegir fecha y hora */
 export function SelectorFechaHora({ seleccionInicial = null, onContinuar }: SelectorFechaHoraProps) {
   const ahora = useAhoraSantiago();
-  // null = mostrar el mes de la fecha elegida (o el mes actual si no hay)
   const [mesesElegidos, setMesesElegidos] = useState<number | null>(null);
   const [fecha, setFecha] = useState<string | null>(seleccionInicial?.fecha ?? null);
   const [hora, setHora] = useState<string | null>(seleccionInicial?.hora ?? null);
+  const [proxima, setProxima] = useState<{ fecha: string; hora: string } | null>(null);
+
+  // Busca la próxima hora libre una vez que sabemos la hora actual.
+  useEffect(() => {
+    if (!ahora) return;
+    const control = new AbortController();
+    buscarProximaHora(ahora, control.signal).then((r) => {
+      if (r) setProxima(r);
+    });
+    return () => control.abort();
+  }, [ahora]);
+
+  const { bloques, cargando: cargandoBloques } = useDisponibilidad(fecha);
 
   if (!ahora) return <EsqueletoSelector />;
 
   const mesActual = partesFecha(ahora.fecha);
   const desplazamientoMes = mesesElegidos ?? (fecha ? Math.max(0, mesesEntre(ahora.fecha, fecha)) : 0);
   const mesVisible = sumarMeses({ anio: mesActual.anio, mes: mesActual.mes }, desplazamientoMes);
-  const bloques = fecha ? bloquesDelDia(fecha, ahora) : [];
   const horaValida = hora !== null && bloques.some((b) => b.hora === hora && b.estado === 'disponible');
   const puedeContinuar = fecha !== null && horaValida;
-  const proxima = proximaHoraLibre(ahora);
   const proximaYaElegida = proxima !== null && proxima.fecha === fecha && proxima.hora === hora;
 
   function seleccionarFecha(nuevaFecha: string) {
-    // Tocar de nuevo el día ya elegido no cambia nada (se conserva la hora).
     if (nuevaFecha === fecha) return;
     setFecha(nuevaFecha);
     setHora(null);
@@ -91,7 +149,7 @@ export function SelectorFechaHora({ seleccionInicial = null, onContinuar }: Sele
             hoy={ahora.fecha}
             fechaSeleccionada={fecha}
             puedeRetroceder={desplazamientoMes > 0}
-            esDiaReservable={(f) => tieneHorasLibres(f, ahora)}
+            esDiaReservable={(f) => esDiaReservableCliente(f, ahora)}
             onCambiarMes={(cantidad) => setMesesElegidos(Math.max(0, desplazamientoMes + cantidad))}
             onSeleccionarFecha={seleccionarFecha}
           />
@@ -107,8 +165,14 @@ export function SelectorFechaHora({ seleccionInicial = null, onContinuar }: Sele
           {fecha ? (
             <>
               <p className="text-sm text-zinc-600 dark:text-zinc-400">{conMayusculaInicial(fechaLarga(fecha))}</p>
-              <GrillaHoras bloques={bloques} horaSeleccionada={hora} onSeleccionarHora={setHora} />
-              <Leyenda />
+              {cargandoBloques ? (
+                <div className="h-24 animate-pulse rounded-xl bg-zinc-100 dark:bg-zinc-900" aria-busy="true" aria-label="Cargando horarios" />
+              ) : (
+                <>
+                  <GrillaHoras bloques={bloques} horaSeleccionada={hora} onSeleccionarHora={setHora} />
+                  <Leyenda />
+                </>
+              )}
             </>
           ) : (
             <p className="rounded-xl border border-dashed border-zinc-300 p-4 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">

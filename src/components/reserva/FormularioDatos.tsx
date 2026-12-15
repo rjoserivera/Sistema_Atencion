@@ -108,12 +108,21 @@ export function sugerirCorreo(correo: string): string | null {
 
 type CampoValidado = 'nombre' | 'telefono' | 'correo';
 
+export interface ResultadoCita {
+  id: string;
+  token_gestion: string;
+  inicio: string;
+  fin: string;
+}
+
 interface FormularioDatosProps {
   seleccion: SeleccionFechaHora;
   datos: DatosCliente;
   onCambiarDatos: (datos: DatosCliente) => void;
   onCambiarSeleccion: () => void;
-  onConfirmar: (datos: DatosCliente) => void;
+  onConfirmar: (datos: DatosCliente, cita: ResultadoCita) => void;
+  /** Se llama si la API indica que el bloque ya fue reservado mientras tanto. */
+  onHoraOcupada: () => void;
 }
 
 /** M02 · Tus datos */
@@ -123,6 +132,7 @@ export function FormularioDatos({
   onCambiarDatos,
   onCambiarSeleccion,
   onConfirmar,
+  onHoraOcupada,
 }: FormularioDatosProps) {
   const [intentoEnviar, setIntentoEnviar] = useState(false);
   const [tocados, setTocados] = useState<Partial<Record<CampoValidado, boolean>>>({});
@@ -188,11 +198,40 @@ export function FormularioDatos({
       return;
     }
 
-    // Simulación: aquí irá POST /api/citas. Si el bloque se ocupó mientras
-    // tanto (CU02 A1), la API responderá con error y se volverá a M01.
     setEnviando(true);
-    const limpios = { ...datos, nombre: datos.nombre.trim(), correo: datos.correo.trim() };
-    setTimeout(() => onConfirmar(limpios), 800);
+    const limpios = { ...datos, nombre: datos.nombre.trim(), correo: datos.correo.trim().toLowerCase() };
+
+    fetch('/api/citas', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nombre: limpios.nombre,
+        telefono: limpios.telefono,
+        correo: limpios.correo,
+        fecha: seleccion.fecha,
+        hora: seleccion.hora,
+        aceptaAvisos: limpios.aceptaAvisos,
+      }),
+    })
+      .then(async (res) => {
+        if (res.status === 409) {
+          // El bloque se ocupó mientras el usuario llenaba el formulario (CU02 A1).
+          onHoraOcupada();
+          return;
+        }
+        if (!res.ok) {
+          const json = await res.json().catch(() => ({}));
+          // Si la API devuelve errores de campo, mostrarlos.
+          if (json.detalle) {
+            setIntentoEnviar(true);
+          }
+          setEnviando(false);
+          return;
+        }
+        const json = await res.json();
+        onConfirmar(limpios, json.cita as ResultadoCita);
+      })
+      .catch(() => setEnviando(false));
   }
 
   return (

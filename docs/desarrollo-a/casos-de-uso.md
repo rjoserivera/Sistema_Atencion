@@ -119,7 +119,7 @@ flowchart LR
 | A3 | Falla el correo de confirmación | La cita queda guardada y el error se registra en `notificaciones` (RNF08, funcionalidad D) |
 | A4 | El cliente pulsa ◀ Volver, **Cambiar** o el botón Atrás del navegador en M02 | Vuelve a M01 conservando fecha, hora y datos escritos |
 | A5 | El cliente no acepta los avisos | Se agenda igual. M03 indica que no recibirá recordatorios por WhatsApp (RN08) |
-| A6 | El correo parece mal escrito (por ejemplo `gmial.con`) | Se sugiere la corrección. El cliente puede aceptarla o seguir con lo que escribió |
+| A6 | El correo parece mal escrito (por ejemplo `gmial.con`) | Se sugiere la corrección. El cliente puede aceptarla o seguir con lo que escribió. Para evitar el error, al escribir la `@` se ofrece una lista de dominios comunes que el cliente puede elegir o ignorar |
 | A7 | El cliente pulsa Atrás del navegador en M03 | Empieza una reserva nueva en M01. No vuelve al formulario ya enviado |
 | A8 | El cliente recarga la página en M02 o M03 | Vuelve a M01 sin datos (por ahora se guardan solo en la pantalla) |
 

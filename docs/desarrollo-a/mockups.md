@@ -203,6 +203,7 @@ En computador el formulario es el mismo, centrado con un ancho máximo de 576 px
 | Inicial | Campos vacíos (o con lo escrito antes, si se volvió desde M01) |
 | Sale de un campo con error | Borde rojo y mensaje bajo ese campo. Los demás campos no muestran error todavía |
 | Pulsa Confirmar con errores | Se muestran los errores de todos los campos y el foco va al primero |
+| Escribe la `@` en el correo | Lista de dominios comunes bajo el campo, filtrada por lo que va después de la `@` (ver 4.4) |
 | Correo con posible error de tipeo | Sugerencia "¿Quisiste decir …?" con botón **Sí, corregir**. No bloquea el envío |
 | Enviando | Campos deshabilitados y botón "Confirmando…" |
 
@@ -219,7 +220,36 @@ En computador el formulario es el mismo, centrado con un ancho máximo de 576 px
 
 El teléfono solo acepta números: las letras y símbolos se descartan al escribir y se muestra como `1234 5678`.
 
-La sugerencia de correo compara el dominio con gmail.com, hotmail.com, hotmail.cl, outlook.com, outlook.cl, live.com, live.cl, yahoo.com, yahoo.es e icloud.com, y aparece si difiere en 1 o 2 letras (por ejemplo `gmial.con`, `hotmial.com`, `outlok.com`).
+La sugerencia de correo compara el dominio con gmail.com, hotmail.com, outlook.com, icloud.com, yahoo.com, live.cl, hotmail.cl, outlook.cl, live.com y yahoo.es, y aparece si difiere en 1 o 2 letras (por ejemplo `gmial.con`, `hotmial.com`, `outlok.com`). No se muestra mientras la lista de dominios está abierta.
+
+### 4.4 Lista de dominios del correo
+
+Aparece al escribir la `@` y ayuda a no equivocarse en el dominio.
+
+```
+│ Correo                          │
+│ ┌─────────────────────────────┐ │
+│ │ camila@ho                   │ │
+│ └─────────────────────────────┘ │
+│ ┌─────────────────────────────┐ │
+│ │ camila@hotmail.com          │ │ ← tocar, clic o Enter
+│ │ camila@hotmail.cl           │ │
+│ └─────────────────────────────┘ │
+```
+
+- Usa los mismos 10 dominios de la sugerencia, en ese orden (de más a menos usados), y muestra como máximo 6.
+- Se filtra con lo que va después de la `@`: `camila@ho` deja solo hotmail.com y hotmail.cl.
+- Desaparece si lo escrito no calza con ningún dominio (por ejemplo `@uc.cl` o un correo de empresa), si el dominio ya está completo o al salir del campo. No obliga a elegir nada.
+- Cada opción mide al menos 44 px de alto para tocarla con el dedo.
+
+| Tecla | Acción |
+|---|---|
+| ↓ / ↑ | Marca la opción siguiente o anterior (da la vuelta al llegar al final) |
+| Enter | Elige la opción marcada. Sin opción marcada, envía el formulario como siempre |
+| Esc | Cierra la lista |
+| Tab | Sale del campo y cierra la lista |
+
+Accesibilidad: el campo sigue el patrón *combobox* de WAI-ARIA (`role="combobox"`, `aria-expanded`, `aria-activedescendant`) y la lista es un `listbox`, así los lectores de pantalla anuncian la opción marcada.
 
 ---
 

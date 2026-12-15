@@ -161,6 +161,7 @@ classDiagram
         +DATOS_VACIOS : DatosCliente
         +telefonoCompleto(telefono) string
         +sugerirCorreo(correo) string
+        +opcionesDominio(correo) string[]
         -validar(DatosCliente) Errores
         -distancia(a, b) number
     }

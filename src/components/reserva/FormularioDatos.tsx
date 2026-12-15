@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import type { SeleccionFechaHora } from './SelectorFechaHora';
 import { DURACION_CITA_MINUTOS } from './datos-mock';
 import { aHora, aMinutos, fechaCorta } from './fechas';
@@ -48,18 +48,33 @@ function validar(datos: DatosCliente): Errores {
   return errores;
 }
 
+/** Ordenados de más a menos usados en Chile: ese es el orden de la lista. */
 const DOMINIOS_COMUNES = [
   'gmail.com',
   'hotmail.com',
-  'hotmail.cl',
   'outlook.com',
+  'icloud.com',
+  'yahoo.com',
+  'live.cl',
+  'hotmail.cl',
   'outlook.cl',
   'live.com',
-  'live.cl',
-  'yahoo.com',
   'yahoo.es',
-  'icloud.com',
 ];
+
+const MAXIMO_OPCIONES = 6;
+
+/**
+ * Dominios para completar lo que va después de la @: "camila@ho" → ["hotmail.com",
+ * "hotmail.cl"]. Vacío si aún no hay @, si ya está escrito un dominio completo de
+ * la lista o si lo escrito no calza con ninguno (correo de empresa, por ejemplo).
+ */
+export function opcionesDominio(correo: string): string[] {
+  const partes = correo.split('@');
+  if (partes.length !== 2 || !partes[0] || /\s/.test(correo)) return [];
+  const escrito = partes[1].toLowerCase();
+  return DOMINIOS_COMUNES.filter((d) => d.startsWith(escrito) && d !== escrito).slice(0, MAXIMO_OPCIONES);
+}
 
 /**
  * Cantidad mínima de cambios para pasar de un texto a otro: agregar, borrar o
@@ -112,6 +127,8 @@ export function FormularioDatos({
   const [intentoEnviar, setIntentoEnviar] = useState(false);
   const [tocados, setTocados] = useState<Partial<Record<CampoValidado, boolean>>>({});
   const [enviando, setEnviando] = useState(false);
+  const [listaAbierta, setListaAbierta] = useState(false);
+  const [opcionActiva, setOpcionActiva] = useState(-1);
 
   // Cada error se muestra al salir del campo, o en todos al intentar confirmar.
   const todos = validar(datos);
@@ -119,7 +136,12 @@ export function FormularioDatos({
   for (const campo of ['nombre', 'telefono', 'correo'] as const) {
     if (intentoEnviar || tocados[campo]) errores[campo] = todos[campo];
   }
-  const sugerencia = !todos.correo ? sugerirCorreo(datos.correo) : null;
+  const opciones = opcionesDominio(datos.correo);
+  const mostrarLista = listaAbierta && opciones.length > 0 && !enviando;
+  const activa = mostrarLista && opcionActiva < opciones.length ? opcionActiva : -1;
+  const usuarioCorreo = datos.correo.split('@')[0];
+  // Mientras la lista está abierta, ella misma ofrece el dominio correcto.
+  const sugerencia = !todos.correo && !mostrarLista ? sugerirCorreo(datos.correo) : null;
   const finCita = aHora(aMinutos(seleccion.hora) + DURACION_CITA_MINUTOS);
 
   function cambiar<K extends keyof DatosCliente>(campo: K, valor: DatosCliente[K]) {
@@ -128,6 +150,32 @@ export function FormularioDatos({
 
   function marcarTocado(campo: CampoValidado) {
     setTocados((t) => (t[campo] ? t : { ...t, [campo]: true }));
+  }
+
+  function elegirDominio(dominio: string) {
+    cambiar('correo', `${usuarioCorreo}@${dominio}`);
+    setListaAbierta(false);
+    setOpcionActiva(-1);
+  }
+
+  // Teclado de la lista (patrón combobox de WAI-ARIA): flechas para moverse,
+  // Enter para elegir y Esc para cerrar. Sin opción activa, Enter envía el formulario.
+  function teclaEnCorreo(evento: KeyboardEvent<HTMLInputElement>) {
+    if (opciones.length === 0 || enviando) return;
+    const n = opciones.length;
+    if (evento.key === 'ArrowDown' || evento.key === 'ArrowUp') {
+      evento.preventDefault();
+      setListaAbierta(true);
+      const paso = evento.key === 'ArrowDown' ? 1 : -1;
+      setOpcionActiva(activa === -1 ? (paso === 1 ? 0 : n - 1) : (activa + paso + n) % n);
+    } else if (evento.key === 'Enter' && activa >= 0) {
+      evento.preventDefault();
+      elegirDominio(opciones[activa]);
+    } else if (evento.key === 'Escape' && mostrarLista) {
+      evento.preventDefault();
+      setListaAbierta(false);
+      setOpcionActiva(-1);
+    }
   }
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
@@ -217,21 +265,65 @@ export function FormularioDatos({
       </Campo>
 
       <Campo id="campo-correo" etiqueta="Correo" error={errores.correo}>
-        <input
-          id="campo-correo"
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          maxLength={150}
-          value={datos.correo}
-          onChange={(e) => cambiar('correo', e.target.value)}
-          onBlur={() => marcarTocado('correo')}
-          aria-invalid={errores.correo ? true : undefined}
-          aria-describedby={errores.correo ? 'error-correo' : sugerencia ? 'sugerencia-correo' : undefined}
-          className={claseEntrada(errores.correo)}
-          placeholder="tu@correo.cl"
-          disabled={enviando}
-        />
+        <div className="relative">
+          <input
+            id="campo-correo"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            maxLength={150}
+            value={datos.correo}
+            onChange={(e) => {
+              cambiar('correo', e.target.value);
+              setListaAbierta(true);
+              setOpcionActiva(-1);
+            }}
+            onKeyDown={teclaEnCorreo}
+            onBlur={() => {
+              setListaAbierta(false);
+              setOpcionActiva(-1);
+              marcarTocado('correo');
+            }}
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={mostrarLista}
+            aria-controls="lista-dominios"
+            aria-activedescendant={activa >= 0 ? `dominio-${activa}` : undefined}
+            aria-invalid={errores.correo ? true : undefined}
+            aria-describedby={errores.correo ? 'error-correo' : sugerencia ? 'sugerencia-correo' : undefined}
+            className={claseEntrada(errores.correo)}
+            placeholder="tu@correo.cl"
+            disabled={enviando}
+          />
+          <ul
+            id="lista-dominios"
+            role="listbox"
+            aria-label="Dominios de correo"
+            hidden={!mostrarLista}
+            className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-xl border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-900"
+          >
+            {mostrarLista &&
+              opciones.map((dominio, i) => (
+                <li
+                  key={dominio}
+                  id={`dominio-${i}`}
+                  role="option"
+                  aria-selected={i === activa}
+                  // Evita que el campo pierda el foco (y cierre la lista) antes del clic.
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => elegirDominio(dominio)}
+                  className={`flex min-h-11 cursor-pointer items-center px-3 text-base break-all ${
+                    i === activa
+                      ? 'bg-blue-50 text-blue-900 dark:bg-blue-950/60 dark:text-blue-100'
+                      : 'hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                  }`}
+                >
+                  <span className="text-zinc-500 dark:text-zinc-400">{usuarioCorreo}@</span>
+                  <strong className="font-semibold">{dominio}</strong>
+                </li>
+              ))}
+          </ul>
+        </div>
         {sugerencia && (
           <p
             id="sugerencia-correo"

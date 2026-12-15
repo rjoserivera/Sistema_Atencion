@@ -57,6 +57,7 @@ Aplicadas después de revisar las pantallas contra recomendaciones de usabilidad
 | M01 | Calendario usable con teclado: flechas, Inicio/Fin, Re Pág/Av Pág. Solo el día activo recibe Tab |
 | M02 | Cada campo se valida al salir de él, no solo al pulsar Confirmar |
 | M02 | Sugerencia de corrección de correo ("¿Quisiste decir camila@gmail.com?") para dominios comunes mal escritos |
+| M02 | Lista de dominios comunes al escribir la `@` (gmail.com, hotmail.com, outlook.com…), filtrada mientras se escribe y usable con dedo, mouse o teclado |
 | M02 | Enlace **Cambiar** junto al resumen, además de **◀ Volver** |
 | M03 | Botones **Google Calendar** y **Apple u Outlook (.ics)** para agregar la cita al calendario, con aviso 2 h antes en el `.ics` |
 | M03 | Horario con inicio, término y duración ("09:00 a 09:30 · 30 minutos") |

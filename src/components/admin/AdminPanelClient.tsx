@@ -1,6 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { cerrarSesionAdmin } from '@/components/gestion/sesion-mock';
 import { AdminHeader } from './AdminHeader';
 import {
   CancelAppointmentModal,
@@ -46,6 +48,7 @@ const TITULO_TARJETA_TOTAL: Record<FiltroFecha, string> = {
  * Coordina filtros visuales (3.B3) y acciones locales simuladas sobre las citas (3.B4).
  */
 export function AdminPanelClient({ citasIniciales }: AdminPanelClientProps) {
+  const router = useRouter();
   const [citas, setCitas] = useState<CitaPanelItem[]>(() => [...citasIniciales]);
   const [filtros, setFiltros] = useState<FiltrosPanel>(FILTROS_INICIALES);
   const [citaACancelar, setCitaACancelar] = useState<CitaPanelItem | null>(
@@ -134,9 +137,18 @@ export function AdminPanelClient({ citasIniciales }: AdminPanelClientProps) {
     }
   }
 
+  function handleCerrarSesion() {
+    cerrarSesionAdmin();
+    router.replace('/admin/login');
+  }
+
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50">
-      <AdminHeader fechaLabel={FECHA_PANEL_LABEL} enVivo />
+      <AdminHeader
+        fechaLabel={FECHA_PANEL_LABEL}
+        enVivo
+        onLogout={handleCerrarSesion}
+      />
 
       <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
         <DailySummaryCards

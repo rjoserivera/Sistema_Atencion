@@ -11,8 +11,10 @@ export default function AdminIndexPage() {
   }, [router]);
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-[#F3F5F7] px-4 text-[#14202B] dark:bg-[#0E1519] dark:text-[#E6EDF1]">
-      <p className="text-sm font-medium">Redirigiendo al panel de administración...</p>
+    <main className="flex min-h-dvh items-center justify-center bg-[#121316] px-4 text-white">
+      <p className="text-sm font-medium text-neutral-300">
+        Redirigiendo al panel de administración...
+      </p>
     </main>
   );
 }

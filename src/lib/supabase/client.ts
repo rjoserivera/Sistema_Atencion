@@ -1,9 +1,16 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+
+let browserClient: SupabaseClient | null = null;
 
 /**
- * Crea un cliente público de Supabase para uso en el navegador y consultas públicas.
+ * Crea o reutiliza el cliente público de Supabase para el navegador.
+ * Reutilizar la misma instancia mantiene sincronizada la sesión de Auth.
  */
-export function createBrowserSupabaseClient() {
+export function createBrowserSupabaseClient(): SupabaseClient {
+  if (typeof window !== 'undefined' && browserClient) {
+    return browserClient;
+  }
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -13,5 +20,10 @@ export function createBrowserSupabaseClient() {
     );
   }
 
-  return createClient(supabaseUrl, supabaseAnonKey);
+  const client = createClient(supabaseUrl, supabaseAnonKey);
+  if (typeof window !== 'undefined') {
+    browserClient = client;
+  }
+
+  return client;
 }

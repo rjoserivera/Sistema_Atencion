@@ -1,0 +1,576 @@
+/* ============================================================
+   DEN-INSPIRED LOGIN — Mascota Reloj + Botón Puerta
+   Paleta del sistema: Calipso (#00D2D3), Charcoal (#121316), Blanco (#FFFFFF)
+   Solo transform / opacity para animaciones fluidas a 60fps.
+   ============================================================ */
+
+.den-auth {
+  --den-accent: #00d2d3;
+  --den-accent-2: #5ce8e9;
+  --den-accent-deep: #0891b2;
+  --den-charcoal: #121316;
+  --den-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --den-ease-out: cubic-bezier(0.22, 0.72, 0.16, 1);
+
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ===================== MASCOTA RELOJ ===================== */
+.clock-stage {
+  position: relative;
+  z-index: 3;
+  width: 214px;
+  margin-bottom: -44px;
+  filter: drop-shadow(0 18px 24px rgba(18, 19, 22, 0.18));
+  transform: translate3d(var(--fox-x, 0px), var(--fox-y, 0px), 0);
+  pointer-events: none;
+}
+
+.clock-mascot {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  animation: clock-bob 5.2s ease-in-out infinite;
+}
+
+@keyframes clock-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(-0.6deg);
+  }
+}
+
+.clock-mascot__shadow {
+  fill: rgba(18, 19, 22, 0.16);
+  filter: blur(4px);
+}
+
+/* Ojos siguen el cursor / caret vía --px / --py */
+.clock-eye__ball {
+  transform: translate(var(--px, 0px), var(--py, 0px));
+}
+
+.clock-bell,
+.clock-eye,
+.clock-paw,
+.clock-mouth-happy {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.clock-bell--l {
+  transform-origin: 75% 85%;
+  transition: transform 0.4s var(--den-ease-spring);
+}
+
+.clock-bell--r {
+  transform-origin: 25% 85%;
+  transition: transform 0.4s var(--den-ease-spring);
+}
+
+.clock-eye {
+  transition: transform 0.12s ease;
+}
+
+.clock-mascot.is-blink .clock-eye {
+  transform: scaleY(0.08);
+}
+
+.clock-blush {
+  opacity: 0.42;
+  transition: opacity 0.35s ease;
+}
+
+.clock-mouth {
+  fill: none;
+  stroke: #121316;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  transition: transform 0.25s ease;
+}
+
+.clock-mouth-happy {
+  opacity: 0;
+  transform-origin: center top;
+  transform: scaleY(0.35);
+  transition: opacity 0.25s ease, transform 0.32s var(--den-ease-spring);
+}
+
+/* Manos descansando abajo; suben a tapar los ojos al enfocar la contraseña */
+.clock-paw {
+  transform: translateY(112px) scale(0.88);
+  transition: transform 0.44s var(--den-ease-spring);
+  filter: drop-shadow(0 6px 8px rgba(18, 19, 22, 0.22));
+}
+
+.clock-mascot.is-cover .clock-paw {
+  transform: translateY(0) scale(1);
+}
+
+.clock-mascot.is-cover .clock-blush {
+  opacity: 0.9;
+}
+
+.clock-mascot.is-cover .clock-bell--l {
+  transform: rotate(-11deg);
+}
+
+.clock-mascot.is-cover .clock-bell--r {
+  transform: rotate(11deg);
+}
+
+/* Espiar: baja un poco las manos al revelar contraseña */
+.clock-mascot.is-peek .clock-paw {
+  transform: translateY(48px) scale(1);
+  transition: transform 0.34s var(--den-ease-out);
+}
+
+.clock-mascot.is-peek .clock-blush {
+  opacity: 0.9;
+}
+
+.clock-mascot.is-peek .clock-bell--l {
+  transform: rotate(-6deg);
+}
+
+.clock-mascot.is-peek .clock-bell--r {
+  transform: rotate(6deg);
+}
+
+/* Feliz al iniciar sesión */
+.clock-mascot.is-happy .clock-eye {
+  transform: scaleY(0.18);
+}
+
+.clock-mascot.is-happy .clock-blush {
+  opacity: 0.85;
+}
+
+.clock-mascot.is-happy .clock-mouth {
+  transform: translateY(1px);
+}
+
+.clock-mascot.is-happy .clock-mouth-happy {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.clock-mascot.is-happy .clock-bell--l {
+  transform: rotate(-8deg) translateY(-2px);
+}
+
+.clock-mascot.is-happy .clock-bell--r {
+  transform: rotate(8deg) translateY(-2px);
+}
+
+/* ===================== TARJETA CON BRILLO DINÁMICO ===================== */
+.den-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  overflow: hidden;
+}
+
+.den-card__sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, -10%),
+    rgba(0, 210, 211, 0.14),
+    transparent 48%
+  );
+}
+
+/* ===================== CAMPOS CON LABEL FLOTANTE ===================== */
+.den-field {
+  position: relative;
+}
+
+.den-field input {
+  width: 100%;
+  padding: 22px 16px 8px 42px;
+  font-size: 0.97rem;
+  font-weight: 500;
+  color: #121316;
+  background: #f8fafb;
+  border: 1px solid rgba(18, 19, 22, 0.14);
+  border-radius: 14px;
+  outline: none;
+  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.den-field--pass input {
+  padding-right: 48px;
+}
+
+.den-field input:focus {
+  border-color: var(--den-accent);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(0, 210, 211, 0.22);
+}
+
+.den-field.is-error input {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+}
+
+.den-field label {
+  position: absolute;
+  left: 42px;
+  top: 16px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #6b7280;
+  pointer-events: none;
+  transform-origin: left top;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.den-field input:focus + label,
+.den-field input:not(:placeholder-shown) + label {
+  transform: translateY(-11px) scale(0.74);
+  color: var(--den-accent-deep);
+  font-weight: 700;
+}
+
+.den-field.is-error input:focus + label,
+.den-field.is-error input:not(:placeholder-shown) + label {
+  color: #dc2626;
+}
+
+.dark .den-field input {
+  color: #f3f6f8;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.dark .den-field input:focus {
+  border-color: var(--den-accent);
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 0 0 3px rgba(0, 210, 211, 0.25);
+}
+
+.dark .den-field label {
+  color: #9ca3af;
+}
+
+.dark .den-field input:focus + label,
+.dark .den-field input:not(:placeholder-shown) + label {
+  color: var(--den-accent);
+}
+
+.dark .den-field.is-error input:focus + label,
+.dark .den-field.is-error input:not(:placeholder-shown) + label {
+  color: #f87171;
+}
+
+/* ===================== BOTÓN PUERTA ANIMADA ===================== */
+.doorbtn {
+  position: relative;
+  width: 100%;
+  min-height: 58px;
+  padding: 0 18px 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #1b1e24 0%, #121316 60%, #090a0c 100%);
+  border: 1px solid rgba(0, 210, 211, 0.35);
+  border-radius: 16px;
+  cursor: pointer;
+  isolation: isolate;
+  box-shadow:
+    0 16px 30px -12px rgba(18, 19, 22, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: transform 0.2s var(--den-ease-out), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.doorbtn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgba(0, 210, 211, 0.7);
+  box-shadow:
+    0 22px 38px -12px rgba(0, 210, 211, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.doorbtn:active:not(:disabled) {
+  transform: translateY(0) scale(0.99);
+}
+
+.doorbtn:disabled {
+  cursor: default;
+}
+
+.doorbtn:focus-visible {
+  outline: 3px solid var(--den-accent);
+  outline-offset: 3px;
+}
+
+.doorbtn__label {
+  position: relative;
+  z-index: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--den-accent);
+  transition: opacity 0.3s ease;
+}
+
+.doorbtn.walking .doorbtn__label {
+  opacity: 0.7;
+}
+
+.dooric {
+  position: relative;
+  width: 62px;
+  height: 38px;
+  flex: none;
+  perspective: 300px;
+  z-index: 1;
+}
+
+.dooric__frame {
+  position: absolute;
+  right: 0;
+  top: 2px;
+  width: 28px;
+  height: 34px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0b1f22, #051012);
+  box-shadow: inset 0 0 0 1.5px rgba(0, 210, 211, 0.35);
+}
+
+.dooric__glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    62% 72% at 50% 46%,
+    rgba(0, 210, 211, 0.95),
+    rgba(0, 210, 211, 0) 72%
+  );
+  opacity: 0;
+  transition: opacity 0.35s var(--den-ease-out);
+}
+
+.dooric__panel {
+  position: absolute;
+  right: 0;
+  top: 2px;
+  width: 28px;
+  height: 34px;
+  border-radius: 5px;
+  background: linear-gradient(
+    180deg,
+    var(--den-accent-2),
+    var(--den-accent) 55%,
+    var(--den-accent-deep)
+  );
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.3),
+    inset -6px 0 10px rgba(0, 0, 0, 0.25);
+  transform-origin: right center;
+  transform: rotateY(0deg);
+  transition: transform 0.42s var(--den-ease-out);
+  backface-visibility: hidden;
+}
+
+.dooric__handle {
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  width: 2.5px;
+  height: 10px;
+  border-radius: 2px;
+  transform: translateY(-50%);
+  background: linear-gradient(180deg, #ffffff, #d9ffff);
+}
+
+.dooric__person {
+  position: absolute;
+  left: 2px;
+  bottom: 2px;
+  color: #ffffff;
+  transition: transform 0.74s var(--den-ease-out), opacity 0.3s var(--den-ease-out) 0.36s;
+}
+
+.dooric__person svg {
+  display: block;
+  overflow: visible;
+}
+
+/* Articulaciones del muñeco */
+.leg,
+.arm,
+.shin {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.person__bob,
+.person {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.leg--front {
+  transform: rotate(11deg);
+}
+.leg--back {
+  transform: rotate(-11deg);
+}
+.arm--front {
+  transform: rotate(-9deg);
+}
+.arm--back {
+  transform: rotate(9deg);
+}
+.leg--front .shin,
+.leg--back .shin {
+  transform: rotate(7deg);
+}
+.person {
+  transition: transform 0.25s var(--den-ease-out);
+}
+
+.doorbtn.walking .person {
+  transform: rotate(4deg);
+}
+.doorbtn.walking .leg--front {
+  animation: den-thighF 0.46s linear infinite;
+}
+.doorbtn.walking .leg--back {
+  animation: den-thighB 0.46s linear infinite;
+}
+.doorbtn.walking .leg--front .shin {
+  animation: den-shinF 0.46s linear infinite;
+}
+.doorbtn.walking .leg--back .shin {
+  animation: den-shinB 0.46s linear infinite;
+}
+.doorbtn.walking .arm--front {
+  animation: den-armF 0.46s linear infinite;
+}
+.doorbtn.walking .arm--back {
+  animation: den-armB 0.46s linear infinite;
+}
+.doorbtn.walking .person__bob {
+  animation: den-bob 0.23s linear infinite;
+}
+
+@keyframes den-thighF {
+  0%,
+  100% {
+    transform: rotate(26deg);
+  }
+  50% {
+    transform: rotate(-24deg);
+  }
+}
+@keyframes den-thighB {
+  0%,
+  100% {
+    transform: rotate(-24deg);
+  }
+  50% {
+    transform: rotate(26deg);
+  }
+}
+@keyframes den-armF {
+  0%,
+  100% {
+    transform: rotate(-24deg);
+  }
+  50% {
+    transform: rotate(24deg);
+  }
+}
+@keyframes den-armB {
+  0%,
+  100% {
+    transform: rotate(24deg);
+  }
+  50% {
+    transform: rotate(-24deg);
+  }
+}
+@keyframes den-shinF {
+  0% {
+    transform: rotate(8deg);
+  }
+  25% {
+    transform: rotate(48deg);
+  }
+  55% {
+    transform: rotate(10deg);
+  }
+  100% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes den-shinB {
+  0% {
+    transform: rotate(34deg);
+  }
+  30% {
+    transform: rotate(6deg);
+  }
+  78% {
+    transform: rotate(44deg);
+  }
+  100% {
+    transform: rotate(34deg);
+  }
+}
+@keyframes den-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.4px);
+  }
+}
+
+.doorbtn.dooropen .dooric__panel {
+  transform: rotateY(72deg);
+}
+.doorbtn.dooropen .dooric__glow {
+  opacity: 0.95;
+}
+.doorbtn.out .dooric__person {
+  transform: translateX(36px) scale(0.72);
+  opacity: 0;
+}
+
+@media (max-width: 400px) {
+  .clock-stage {
+    width: 184px;
+    margin-bottom: -36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock-mascot {
+    animation: none;
+  }
+  .clock-paw {
+    transition: transform 0.2s ease;
+  }
+  .doorbtn.walking .leg,
+  .doorbtn.walking .arm,
+  .doorbtn.walking .person__bob {
+    animation: none !important;
+  }
+}

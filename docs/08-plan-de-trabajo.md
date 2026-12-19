@@ -4,17 +4,17 @@
 
 Cada semana termina con un **release** (ver documento 09). Si el release tiene errores, la semana siguiente se dedica a corregirlos y se sigue trabajando sobre ese mismo release hasta que esté funcional.
 
-| Semana | Objetivo | Resultado esperado |
-|---|---|---|
-| **0** | Documentación inicial | Documentos 01 a 09 aprobados y `base-inicial` creada |
-| **1** | Base del proyecto | Proyecto Next.js, tablas y datos de prueba en Supabase, primer despliegue en Vercel; cada uno arranca su funcionalidad |
-| **2** | Desarrollo | Primeras versiones de las 4 funcionalidades |
-| **3** | Desarrollo | Funcionalidades completas y primera integración |
-| **4** | Integración y pruebas | Flujo completo probado y corregido |
-| **5** | Cierre | Despliegue final, manual y presentación |
-| **+** | Semanas extra | Solo si el release de alguna semana tiene errores |
+| Semana | Período | Objetivo | Resultado esperado | Estado |
+|---|---|---|---|---|
+| **0** | Antes del 13 dic 2026 | Documentación inicial | Documentos 01 a 09 aprobados y `base-inicial` creada | ✅ |
+| **1** | 13–18 dic 2026 | Base del proyecto + inicio de funcionalidades | Proyecto Next.js, schema Supabase, pantallas con datos ficticios (A) | ✅ |
+| **2** | 15–18 dic 2026 | Desarrollo · APIs y lógica real | Conexión a Supabase, endpoints disponibilidad y citas, pantallas conectadas (A) | ✅ A completado |
+| **3** | 21–25 dic 2026 | Desarrollo · Integración entre integrantes | Funcionalidades completas B, C, D; primera integración con A | ⏳ |
+| **4** | 28 dic–1 ene 2027 | Integración final y pruebas | Flujo completo probado end-to-end | ⏳ |
+| **5** | 5–9 ene 2027 | Cierre | Despliegue final, manual y presentación | ⏳ |
+| **+** | Según necesidad | Semanas extra | Solo si el release de alguna semana tiene errores | — |
 
-Las fechas reales se ponen en el tablero: ____ a ____.
+> Las fechas de las semanas 3–5 son tentativas y dependen del ritmo del equipo.
 
 ## 2. Responsables por funcionalidad
 
@@ -27,12 +27,25 @@ Las fechas reales se ponen en el tablero: ____ a ____.
 
 ## 3. Tareas principales por funcionalidad
 
-| Funcionalidad | Tareas |
-|---|---|
-| **A · Agendamiento** | Calendario, cálculo de horas libres, formulario, validación, guardado, índice anti choque |
-| **B · Panel** | Lista de citas, filtros, suscripción en tiempo real, estado de avisos |
-| **C · Sesión y gestión** | Supabase Auth, protección de rutas, enlace personal, cancelar y reagendar |
-| **D · Avisos** | Correo de confirmación, WhatsApp, ruta de recordatorios, tarea programada, registro de envíos |
+| Funcionalidad | Tareas | Estado |
+|---|---|---|
+| **A · Agendamiento** | Calendario, cálculo de horas libres, formulario, validación, guardado, índice anti choque | ✅ Pantallas + API completadas. Pendiente: integración con D (correo) y C (enlace gestión) |
+| **B · Panel** | Lista de citas, filtros, suscripción en tiempo real, estado de avisos | ⏳ |
+| **C · Sesión y gestión** | Supabase Auth, protección de rutas, enlace personal, cancelar y reagendar | ⏳ |
+| **D · Avisos** | Correo de confirmación, WhatsApp, ruta de recordatorios, tarea programada, registro de envíos | ⏳ |
+
+### 3.1 Tareas pendientes de A para las próximas semanas
+
+| Tarea | Semana | Depende de |
+|---|---|---|
+| Mostrar enlace de gestión en M03 (`/cita/[token]`) | 3 | C: que confirme el formato de ruta |
+| Llamar al servicio de correo tras `POST /api/citas` | 3 | D: que confirme la interfaz de llamada |
+| Feriados automáticos desde `api.boostr.cl/holidays.json` | 3 | — |
+| Mover `validar()` a `src/lib/validaciones.ts` | 3 | — |
+| Push + PR + revisión de otro integrante | 3 | — |
+| Prueba end-to-end del flujo completo (reservar → correo → panel) | 4 | B, C y D |
+| Verificación de accesibilidad con lector de pantalla | 4 | — |
+| Slide de presentación M01–M03 | 5 | — |
 
 ## 4. Tablero de tareas
 

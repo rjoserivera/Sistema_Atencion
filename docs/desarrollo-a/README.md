@@ -4,12 +4,26 @@ Bitácora de la funcionalidad **A**: el cliente elige fecha y hora, deja sus dat
 
 | Documento | Contenido |
 |---|---|
-| [README](README.md) | Esta página: qué se hizo en la Etapa 1 y próximos pasos |
+| [README](README.md) | Esta página: bitácora semanal y próximos pasos |
 | [Mockups](mockups.md) | M01, M02 y M03 tal como quedaron, en celular y computador, con sus estados |
 | [Casos de uso](casos-de-uso.md) | Diagrama y especificación de CU01 y CU02 según lo construido |
 | [Diagramas UML](diagramas.md) | Componentes, clases, estados, secuencia y actividad |
 
 > Documentos generales del proyecto: [02 · Requisitos](../02-requisitos.md), [03 · Casos de uso](../03-casos-de-uso.md), [04 · Diagramas de flujo](../04-diagrama-de-flujo.md), [07 · Mockups](../07-mockups.md) y [Tareas iniciales](../../TAREAS_INICIALES.md).
+
+---
+
+## Bitácora semanal
+
+| Semana | Período | Etapa | Estado |
+|---|---|---|---|
+| 1 | 13–18 dic 2026 | Etapa 1 · Pantallas con datos ficticios | ✅ Completada |
+| 2 | 15–18 dic 2026 | Etapa 2 · API y lógica real (conexión a Supabase) | ✅ Completada |
+| 3 | 21–25 dic 2026 | Integración con otros integrantes + pulido | ⏳ Pendiente |
+| 4 | 28 dic–1 ene 2027 | Integración final y pruebas de flujo completo | ⏳ Pendiente |
+| 5 | 5–9 ene 2027 | Cierre, despliegue final y presentación | ⏳ Pendiente |
+
+> Las fechas de las semanas 3–5 son tentativas. Se ajustan al ritmo real del equipo.
 
 ---
 
@@ -125,42 +139,108 @@ Todo quedó dentro de las carpetas asignadas a A. No se tocaron `src/types/index
 
 ---
 
-## 2. Próximos pasos
+## 2. Etapa 2 · API y lógica real ✅
 
-### 2.1 Etapa 2 · API y lógica (nivel 4)
+**Semana:** 15–18 dic 2026 · Rama: `cristianm/2026-12-13/reserva-pantallas` (misma rama, se agregó la API como parte de esta entrega)
 
-Nueva rama desde la versión más reciente de `main`, por ejemplo `cristianm/AAAA-MM-DD/reserva-api`.
+### 2.1 Qué se construyó
 
-- [ ] **4.1 Utilidades de fecha.** Pasar lo necesario de `fechas.ts` a un lugar que pueda usar el servidor. Si va a `src/lib/`, avisar al grupo porque es compartido.
-- [ ] **4.2 `GET /api/disponibilidad?fecha=AAAA-MM-DD`.** Leer `horarios`, `bloqueos` y `citas` activas, y devolver los bloques libres con la misma forma que `BloqueHorario` (`{ hora, estado }`). Aplicar RN01, RN02 y RN03 en el servidor.
-- [ ] **4.3 `POST /api/citas`.** Repetir en el servidor las validaciones de M02, validar fecha y hora, crear o reutilizar el cliente (por teléfono o correo) y guardar la cita. `token_gestion` lo genera la base de datos.
-- [ ] **4.4 Doble reserva.** El índice único `citas_inicio_activa` ya existe en la migración. Falta capturar el error `23505` y responder "Ese horario acaba de ser reservado" (CU02 A1).
-- [ ] **Validaciones compartidas.** Mover `validar` de `FormularioDatos.tsx` a un archivo común que usen el formulario y la API, para que no se desalineen.
-- [ ] **Conectar las pantallas.** Reemplazar `datos-mock.ts` por `GET /api/disponibilidad` y la simulación de M02 por `POST /api/citas`. Si la hora se ocupó, volver a M01 con un aviso.
+- [x] **`GET /api/disponibilidad?fecha=AAAA-MM-DD`**
+  - Consulta `horarios` (lunes–viernes 09:00–18:00, bloques de 30 min), `bloqueos` (feriados) y `citas` activas.
+  - Aplica anticipación mínima de 120 min para las horas de hoy (RN02 y RN03).
+  - Respuestas: `200` bloques con estado `libre/ocupado`, `400` fecha inválida, `404` sin horario ese día (fin de semana sin config), `409` día bloqueado (feriado), `500` error interno.
+- [x] **`POST /api/citas`**
+  - Valida nombre, teléfono (8 dígitos → `+569XXXXXXXX`), correo y que fecha/hora existan en el horario.
+  - Crea o reutiliza cliente por teléfono.
+  - Convierte la hora de Chile a UTC con `aInstanteUTC` (considera horario de verano).
+  - Responde `201` con `{ cita: { id, inicio, fin, token_gestion }, cliente: { id } }`.
+  - Captura el error `23505` (índice único `citas_inicio_activa`) y responde `409 hora ocupada` (CU02 A1).
+- [x] **`useDisponibilidad(fecha)`** — hook que llama a `GET /api/disponibilidad`, cancela peticiones obsoletas con `AbortController` y mapea `libre → disponible`.
+- [x] **M01 conectado** — `SelectorFechaHora` reemplazó `datos-mock` por el hook; `buscarProximaHora` consulta la API día a día para el atajo "primera hora libre"; `esDiaReservableCliente` hace la verificación rápida de fin de semana y fecha pasada sin llamar a la API.
+- [x] **M02 conectado** — `FormularioDatos` reemplazó el `setTimeout` por `fetch POST /api/citas`; llama a `onHoraOcupada` si la API responde `409`.
+- [x] **Flujo hora ocupada** — `FlujoReserva` vuelve a M01 con aviso contextual si la hora fue tomada mientras el usuario llenaba el formulario.
+- [x] **M03 recibe datos reales** — `Confirmacion` recibe el `ResultadoCita` con `id` y `token_gestion` (listo para Etapa 3 cuando C entregue el enlace de gestión).
+- [x] `.env.local` configurado con `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` (no se sube al repositorio).
 
-### 2.2 Coordinación con el equipo
+### 2.2 Archivos nuevos o modificados en Etapa 2
 
-- [ ] **Con D:** cambiar los botones y campos por los componentes de `src/components/ui/` cuando estén listos (3.D1), y aplicar la paleta final.
-- [ ] **Con D:** el correo de confirmación (6.2) se dispara después de `POST /api/citas`. Acordar qué datos recibe (cita, cliente y `token_gestion`).
-- [ ] **Con C:** el enlace del correo lleva a `/cita/[token]` (M04). Confirmar el formato del enlace.
-- [ ] **Con B:** las citas creadas por la API deben aparecer en el panel en tiempo real (6.1).
+| Archivo | Cambio |
+|---|---|
+| `src/app/api/disponibilidad/route.ts` | Nuevo: `GET /api/disponibilidad` |
+| `src/app/api/citas/route.ts` | Nuevo: `POST /api/citas` |
+| `src/components/reserva/useDisponibilidad.ts` | Nuevo: hook de disponibilidad |
+| `src/components/reserva/SelectorFechaHora.tsx` | Reemplaza datos-mock por API real |
+| `src/components/reserva/FormularioDatos.tsx` | Llama a `POST /api/citas` |
+| `src/components/reserva/FlujoReserva.tsx` | Maneja `409` y pasa `ResultadoCita` |
+| `src/components/reserva/Confirmacion.tsx` | Acepta prop `cita` opcional |
 
-### 2.3 Puntos por confirmar
+### 2.3 Cómo se verificó
+
+- `npx tsc --noEmit` y `npx eslint` sin errores ni advertencias.
+- `GET /api/disponibilidad` probado: día hábil (200 con 18 bloques), sábado (404), 25 dic (409 feriado), fecha inválida (400), hoy (todos ocupados por anticipación mínima).
+- `POST /api/citas` probado: datos inválidos (400 con detalle por campo), cita válida (201 con UUID y `token_gestion`), mismo bloque dos veces (409 índice único activo).
+- Flujo completo M01 → M02 → M03 probado en el navegador con datos reales de Supabase.
+
+---
+
+## 3. Próximos pasos
+
+### 3.1 Semana 3 · 21–25 dic 2026 · Integración con el equipo
+
+Estos ítems dependen de lo que entreguen los otros integrantes. Se trabajan en la misma rama o en una nueva según el estado del release.
+
+#### Con D (correo de confirmación)
+
+- [ ] Agregar la llamada al servicio de correo después de `POST /api/citas` exitoso. D debe confirmar la interfaz (parámetros esperados: `id_cita`, `token_gestion`, `nombre`, `correo`, `inicio`).
+- [ ] Verificar que M03 coincida con lo que llega en el correo (texto, horario, enlace de gestión).
+
+#### Con C (enlace de gestión M04)
+
+- [ ] Mostrar el enlace `/cita/[token_gestion]` en M03 cuando C confirme el formato de ruta.
+  > El `token_gestion` ya está disponible desde `POST /api/citas`. Solo falta el path.
+- [ ] Coordinar si M03 muestra el enlace directamente o solo lo menciona como "revisa tu correo".
+
+#### Con B (panel en tiempo real)
+
+- [ ] Verificar que las citas creadas por `POST /api/citas` aparezcan en el panel de B sin recargar.
+  > La cita se guarda en la tabla `citas` con `estado = 'activa'`. B solo necesita suscribirse a esa tabla.
+
+#### Mejoras propias
+
+- [ ] **Feriados automáticos.** Cargar los feriados de Chile desde la API pública `api.boostr.cl/holidays.json` y compararlos con la tabla `bloqueos`. Actualmente solo hay Navidad y Año Nuevo en el seed.
+- [ ] **Validaciones compartidas.** Mover la función `validar` de `FormularioDatos.tsx` a `src/lib/validaciones.ts` para que la use también `POST /api/citas` y no queden dos versiones desalineadas.
+- [ ] **Push y pull request** de la rama `cristianm/2026-12-13/reserva-pantallas` para revisión de otro integrante (RNF12).
+
+### 3.2 Semana 4 · 28 dic–1 ene 2027 · Integración final y pruebas
+
+- [ ] Traer los cambios del `release/semana-NN` y resolver conflictos.
+- [ ] Prueba del flujo completo end-to-end: reservar → recibir correo → ver en panel → cancelar (C/D) → no aparece en panel.
+- [ ] Verificar responsividad en celular (375 px), tablet y escritorio.
+- [ ] Probar accesibilidad con lector de pantalla (VoiceOver / NVDA) en M01 y M02.
+- [ ] Revisar la lista de "terminado" del [plan de trabajo](../08-plan-de-trabajo.md) para cada pantalla.
+
+### 3.3 Semana 5 · 5–9 ene 2027 · Cierre
+
+- [ ] Despliegue final en Vercel (D configura las variables de entorno en producción).
+- [ ] Manual de usuario para las pantallas M01, M02 y M03.
+- [ ] Slide de presentación: flujo de reserva con capturas de pantalla.
+
+### 3.4 Puntos por confirmar con el equipo
 
 | Tema | Pregunta | Estado actual |
 |---|---|---|
-| RN03 | ¿La anticipación mínima es 2 h? | 120 min, marcado "a confirmar" en requisitos |
-| Consentimiento | ¿La casilla de avisos es obligatoria para reservar? | Opcional |
-| Anticipación máxima | ¿Hasta cuántos días adelante se puede reservar? | Sin límite |
-| Feriados | ¿Se cargan todos los feriados de Chile en `bloqueos`? | Solo los 2 del seed |
-| Correo sin consentimiento | ¿Se envía igual el correo de confirmación? | M03 lo menciona siempre, porque trae el enlace de gestión |
-| `layout.tsx` | Tiene `lang="en"` y el título "Create Next App". Con `lang="en"` los lectores de pantalla leen el español con pronunciación inglesa | Es archivo compartido: avisar a quien corresponda |
-| Datos del negocio | ¿Nombre, dirección e indicaciones del negocio para M03 y el evento de calendario? | El evento se llama "Cita reservada", sin lugar |
-| Nombre de ramas | La guía pide `nombre-i-AAAA-MM-DD-desc`, pero en GitHub se usan barras | Confirmar el formato |
+| RN03 | ¿La anticipación mínima es 2 h? | 120 min en la API; a confirmar con el equipo |
+| Consentimiento | ¿La casilla de avisos es obligatoria para reservar? | Opcional (RN08 no lo exige) |
+| Anticipación máxima | ¿Hasta cuántos días adelante se puede reservar? | Sin límite (busca 60 días para el atajo) |
+| Feriados | ¿Se cargan todos los feriados de Chile en `bloqueos`? | Solo Navidad y Año Nuevo en el seed |
+| Correo sin consentimiento | ¿Se envía el correo de confirmación aunque no se acepten avisos? | M03 lo menciona siempre (trae el enlace de gestión) |
+| `layout.tsx` | Tiene `lang="en"`. Los lectores de pantalla leen el español con pronunciación inglesa | Archivo compartido: avisar a C (encargado de documentación) |
+| Datos del negocio | ¿Nombre, dirección e indicaciones para M03 y el evento de calendario? | El evento dice "Cita reservada", sin lugar |
+| Token en M03 | ¿Mostrar el enlace de gestión directo o solo mencionar "revisa tu correo"? | Esperando a C |
 
-### 2.4 Antes de unir al release
+### 3.5 Antes de unir al release
 
-- [ ] Commit y push de la rama.
-- [ ] Revisión de otro integrante (RNF12).
-- [ ] Traer los últimos cambios del release y resolver conflictos en la rama propia.
-- [ ] Revisar la lista de la sección 6 de [09 · Guía de ramas](../09-guia-de-ramas.md).
+- [ ] Push de la rama actual.
+- [ ] Pull request y revisión de otro integrante (RNF12).
+- [ ] Traer los últimos cambios del release y resolver conflictos.
+- [ ] Revisar la lista completa de la sección 6 de [09 · Guía de ramas](../09-guia-de-ramas.md).

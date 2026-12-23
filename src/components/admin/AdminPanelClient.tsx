@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { cerrarSesionAdmin } from '@/components/gestion/sesion-mock';
+import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 import { AdminHeader } from './AdminHeader';
 import {
   CancelAppointmentModal,
@@ -87,19 +87,36 @@ export function AdminPanelClient({ citasIniciales }: AdminPanelClientProps) {
     }));
   }
 
-  function handleMarcarAtendida(cita: CitaPanelItem) {
+  async function handleMarcarAtendida(cita: CitaPanelItem) {
+    const res = await fetch(`/api/admin/citas/${cita.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ accion: 'atendida' }),
+    });
+    if (!res.ok) {
+      setAvisoAccion('Error al marcar la cita como atendida. Intenta de nuevo.');
+      return;
+    }
     setCitas((prev) =>
       prev.map((item) =>
         item.id === cita.id ? { ...item, estado: 'atendida' } : item
       )
     );
-    setAvisoAccion(
-      `Cita de ${cita.cliente.nombre} marcada como atendida (simulación local).`
-    );
+    setAvisoAccion(`Cita de ${cita.cliente.nombre} marcada como atendida.`);
   }
 
-  function handleConfirmarCancelacion(citaId: string) {
+  async function handleConfirmarCancelacion(citaId: string) {
     const objetivo = citas.find((item) => item.id === citaId);
+    const res = await fetch(`/api/admin/citas/${citaId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ accion: 'cancelar' }),
+    });
+    if (!res.ok) {
+      setAvisoAccion('Error al cancelar la cita. Intenta de nuevo.');
+      setCitaACancelar(null);
+      return;
+    }
     setCitas((prev) =>
       prev.map((item) =>
         item.id === citaId ? { ...item, estado: 'cancelada' } : item
@@ -107,23 +124,29 @@ export function AdminPanelClient({ citasIniciales }: AdminPanelClientProps) {
     );
     setCitaACancelar(null);
     if (objetivo) {
-      setAvisoAccion(
-        `Cita de ${objetivo.cliente.nombre} cancelada; el bloque quedó libre (simulación local).`
-      );
+      setAvisoAccion(`Cita de ${objetivo.cliente.nombre} cancelada; el bloque quedó libre.`);
     }
   }
 
-  function handleConfirmarReagendamiento(
+  async function handleConfirmarReagendamiento(
     citaId: string,
     nuevaFechaISO: string,
     nuevaHoraCL: string
   ) {
     const objetivo = citas.find((item) => item.id === citaId);
-    const { inicio, fin } = construirRangoUtcDesdeChile(
-      nuevaFechaISO,
-      nuevaHoraCL
-    );
-
+    const res = await fetch(`/api/admin/citas/${citaId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ accion: 'reagendar', fecha: nuevaFechaISO, hora: nuevaHoraCL }),
+    });
+    if (!res.ok) {
+      const data = await res.json() as { error?: string };
+      const msg = data.error === 'hora ocupada' ? 'Ese horario ya está ocupado.' : 'Error al reagendar. Intenta de nuevo.';
+      setAvisoAccion(msg);
+      setCitaAReagendar(null);
+      return;
+    }
+    const { inicio, fin } = construirRangoUtcDesdeChile(nuevaFechaISO, nuevaHoraCL);
     setCitas((prev) =>
       prev.map((item) =>
         item.id === citaId ? { ...item, inicio, fin } : item
@@ -131,14 +154,13 @@ export function AdminPanelClient({ citasIniciales }: AdminPanelClientProps) {
     );
     setCitaAReagendar(null);
     if (objetivo) {
-      setAvisoAccion(
-        `Cita de ${objetivo.cliente.nombre} reagendada para el ${nuevaFechaISO} a las ${nuevaHoraCL} (simulación local).`
-      );
+      setAvisoAccion(`Cita de ${objetivo.cliente.nombre} reagendada para el ${nuevaFechaISO} a las ${nuevaHoraCL}.`);
     }
   }
 
-  function handleCerrarSesion() {
-    cerrarSesionAdmin();
+  async function handleCerrarSesion() {
+    const supabase = createBrowserSupabaseClient();
+    await supabase.auth.signOut();
     router.replace('/admin/login');
   }
 

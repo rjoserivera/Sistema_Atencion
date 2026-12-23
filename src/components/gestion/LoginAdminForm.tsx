@@ -10,10 +10,8 @@ import {
   type KeyboardEvent,
 } from "react";
 import { useRouter } from "next/navigation";
-import {
-  CREDENCIALES_DEMO,
-  guardarSesionAdmin,
-} from "./sesion-mock";
+import { CREDENCIALES_DEMO } from "./sesion-mock";
+import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 type Tema = "claro" | "oscuro";
 const EVENTO_TEMA = "sistema-atencion-tema-cambio";
@@ -119,24 +117,23 @@ function validarCampos(correo: string, clave: string): ErroresFormulario {
   return errores;
 }
 
-/**
- * Simulación local de autenticación (mock, sin Supabase Auth).
- * Se reemplazará en el Nivel 5 por Supabase Auth real.
- */
-async function simularInicioSesion(
+async function iniciarSesionSupabase(
   correo: string,
   clave: string
 ): Promise<{ ok: boolean; mensaje?: string }> {
-  await new Promise((r) => setTimeout(r, 600));
+  const supabase = createBrowserSupabaseClient();
+  const { error } = await supabase.auth.signInWithPassword({
+    email: correo.trim(),
+    password: clave,
+  });
 
-  const coincide =
-    correo.trim().toLowerCase() === CREDENCIALES_DEMO.correo &&
-    clave === CREDENCIALES_DEMO.clave;
-
-  if (!coincide) {
+  if (error) {
     return {
       ok: false,
-      mensaje: "Correo o contraseña incorrectos.",
+      mensaje:
+        error.message === 'Invalid login credentials'
+          ? 'Correo o contraseña incorrectos.'
+          : 'Error al iniciar sesión. Intenta de nuevo.',
     };
   }
 
@@ -211,10 +208,9 @@ export function LoginAdminForm() {
 
     setCargando(true);
 
-    const resultado = await simularInicioSesion(correo, clave);
+    const resultado = await iniciarSesionSupabase(correo, clave);
 
     if (resultado.ok) {
-      guardarSesionAdmin(correo.trim().toLowerCase());
       router.replace("/admin/panel");
       return;
     }
@@ -281,7 +277,7 @@ export function LoginAdminForm() {
             {/* Credenciales ficticias de prueba */}
             <div className="mt-4 rounded-lg border border-[#C9E1E4] bg-[#F2F8F9] p-3 text-xs text-[#14202B] dark:border-[#244B52] dark:bg-[#10262A] dark:text-[#D5E6E9]">
               <p className="font-semibold text-[#0F4C55] dark:text-[#6CC0CC]">
-                Modo simulación (sin backend)
+                Credenciales de prueba (Supabase Auth)
               </p>
               <p className="mt-1">
                 Correo: <code className="font-mono">{CREDENCIALES_DEMO.correo}</code>

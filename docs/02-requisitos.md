@@ -42,11 +42,11 @@ Prioridad: **Alta** (sin esto no funciona), **Media** (importante), **Baja** (si
 |---|---|
 | RN01 | Cada cita dura 30 minutos |
 | RN02 | No se puede agendar en una fecha u hora pasada |
-| RN03 | Se necesita una anticipación mínima de 2 horas (*a confirmar*) |
+| RN03 | Se necesita una anticipación mínima de 2 horas para agendar |
 | RN04 | Una cita cancelada libera su bloque |
 | RN05 | Si la cita se toma con menos de 24 h de anticipación, solo se envía el recordatorio que aún corresponda |
 | RN06 | No se envían recordatorios de citas canceladas |
-| RN07 | El cliente puede cancelar o reagendar hasta ____ horas antes |
+| RN07 | El cliente puede cancelar o reagendar hasta 2 horas antes de la cita |
 | RN08 | Solo se envían avisos a quien dio su consentimiento |
 
 ## 4. Estados de una cita

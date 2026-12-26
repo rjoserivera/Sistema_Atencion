@@ -24,7 +24,21 @@ export function useSesionAdmin(): {
 
   useEffect(() => {
     let activo = true;
-    const supabase = createBrowserSupabaseClient();
+    let supabase;
+    try {
+      supabase = createBrowserSupabaseClient();
+    } catch (err) {
+      console.warn(
+        err instanceof Error
+          ? err.message
+          : "Supabase no está configurado en .env.local."
+      );
+      queueMicrotask(() => {
+        if (!activo) return;
+        setEstado({ hidratado: true, sesion: null });
+      });
+      return;
+    }
 
     supabase.auth.getSession().then(({ data }) => {
       if (!activo) return;
@@ -80,7 +94,15 @@ export async function iniciarSesionAdmin(
   correo: string,
   clave: string
 ): Promise<{ error?: string; nombre?: string }> {
-  const supabase = createBrowserSupabaseClient();
+  let supabase;
+  try {
+    supabase = createBrowserSupabaseClient();
+  } catch {
+    return {
+      error:
+        "Faltan las claves de Supabase en .env.local (NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY).",
+    };
+  }
   const { data, error } = await supabase.auth.signInWithPassword({
     email: correo.trim(),
     password: clave,
@@ -112,7 +134,15 @@ export async function iniciarSesionAdmin(
 export async function solicitarRecuperacionClave(
   correo: string
 ): Promise<{ error?: string }> {
-  const supabase = createBrowserSupabaseClient();
+  let supabase;
+  try {
+    supabase = createBrowserSupabaseClient();
+  } catch {
+    return {
+      error:
+        "Faltan las claves de Supabase en .env.local (NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY).",
+    };
+  }
   const redirectTo =
     typeof window !== "undefined"
       ? `${window.location.origin}/admin/login`
@@ -136,6 +166,10 @@ export async function solicitarRecuperacionClave(
  * Cierra la sesión activa en Supabase Auth.
  */
 export async function cerrarSesionAdmin(): Promise<void> {
-  const supabase = createBrowserSupabaseClient();
-  await supabase.auth.signOut();
+  try {
+    const supabase = createBrowserSupabaseClient();
+    await supabase.auth.signOut();
+  } catch {
+    // Si Supabase no está configurado en local, no hay sesión activa que cerrar.
+  }
 }

@@ -9,7 +9,7 @@ Cada semana termina con un **release** (ver documento 09). Si el release tiene e
 | **0** | Antes del 13 dic 2026 | Documentación inicial | Documentos 01 a 09 aprobados y `base-inicial` creada | ✅ |
 | **1** | 13–18 dic 2026 | Base del proyecto + inicio de funcionalidades | Proyecto Next.js, schema Supabase, pantallas con datos ficticios (A) | ✅ |
 | **2** | 15–18 dic 2026 | Desarrollo · APIs y lógica real | Conexión a Supabase, endpoints disponibilidad y citas, pantallas conectadas (A) | ✅ A completado |
-| **3** | 21–25 dic 2026 | Desarrollo · Integración entre integrantes | Funcionalidades completas B, C, D; primera integración con A | ⏳ |
+| **3** | 21–26 dic 2026 | Desarrollo · Integración y Nivel 4 | Funcionalidades B, C, D; refinamiento Nivel 4 (`src/lib/fechas.ts`, `validaciones.ts`, pruebas reales Supabase, doc [11](11-nivel4-logica-y-api.md)) | ⏳ En curso (Nivel 4 ✅) |
 | **4** | 28 dic–1 ene 2027 | Integración final y pruebas | Flujo completo probado end-to-end | ⏳ |
 | **5** | 5–9 ene 2027 | Cierre | Despliegue final, manual y presentación | ⏳ |
 | **+** | Según necesidad | Semanas extra | Solo si el release de alguna semana tiene errores | — |

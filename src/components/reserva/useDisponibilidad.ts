@@ -8,6 +8,7 @@ interface EstadoDisponibilidad {
   cargando: boolean;
   /** 'bloqueado' si es feriado/sin horario, 'red' si falló la red */
   error: 'bloqueado' | 'red' | null;
+  motivo?: string;
 }
 
 const VACIO: EstadoDisponibilidad = { bloques: [], cargando: false, error: null };
@@ -19,14 +20,12 @@ const VACIO: EstadoDisponibilidad = { bloques: [], cargando: false, error: null 
  */
 export function useDisponibilidad(fecha: string | null): EstadoDisponibilidad {
   const [estado, setEstado] = useState<EstadoDisponibilidad>(VACIO);
-  // Cancelar la petición anterior si la fecha cambia antes de que responda.
   const controlRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     controlRef.current?.abort();
 
     if (!fecha) {
-      // Programar el reset sin setState sincrónico en el cuerpo del efecto.
       const id = setTimeout(() => setEstado(VACIO), 0);
       return () => clearTimeout(id);
     }
@@ -39,11 +38,14 @@ export function useDisponibilidad(fecha: string | null): EstadoDisponibilidad {
       .then(async (res) => {
         const json = await res.json();
         if (!res.ok) {
-          // 404 = sin horario (fin de semana sin config), 409 = bloqueado (feriado)
-          setEstado({ bloques: [], cargando: false, error: 'bloqueado' });
+          setEstado({
+            bloques: [],
+            cargando: false,
+            error: 'bloqueado',
+            motivo: typeof json.motivo === 'string' ? json.motivo : undefined,
+          });
           return;
         }
-        // La API devuelve 'libre' | 'ocupado'; GrillaHoras usa 'disponible' | 'ocupado'.
         const bloques: BloqueHorario[] = (json.bloques as { hora: string; estado: string }[]).map(
           (b) => ({ hora: b.hora, estado: b.estado === 'libre' ? 'disponible' : 'ocupado' }),
         );

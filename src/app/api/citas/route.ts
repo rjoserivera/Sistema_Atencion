@@ -2,37 +2,34 @@
  * POST /api/citas
  *
  * Crea una nueva cita en Supabase, creando o reutilizando el cliente.
- *
- * Body JSON:
- *   {
- *     nombre:       string   // 2–100 caracteres
- *     telefono:     string   // 8 dígitos (sin +56 9)
- *     correo:       string   // formato válido
- *     fecha:        string   // "AAAA-MM-DD"
- *     hora:         string   // "HH:MM"
- *     aceptaAvisos: boolean
- *   }
- *
- * Respuestas:
- *   201 { cita: { id, inicio, fin, token_gestion }, cliente: { id } }
- *   400 { error: "datos inválidos", detalle: { campo: mensaje } }
- *   409 { error: "hora ocupada" }   ← doble reserva (índice citas_inicio_activa)
- *   500 { error: "error interno" }
+ * Cumple RN01–RN03, RN08, RNF07 y RNF11:
+ *   - Valida nombre, teléfono internacional, correo, fecha/hora y consentimiento (RN08).
+ *   - Verifica horario de atención del día, bloque alineado y bloqueos (feriados).
+ *   - Valida que la hora no sea pasada (RN02) y cumpla anticipación mínima de 2 h (RN03).
+ *   - Almacena inicio/fin en UTC (RNF11) y retorna token_gestion generado por PostgreSQL.
+ *   - Captura error 23505 del índice parcial citas_inicio_activa y responde 409
+ *     con "Ese horario acaba de ser reservado".
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
-import { aInstanteUTC } from '@/components/reserva/fechas';
+import {
+  aHora,
+  aInstanteUTC,
+  aMinutos,
+  diaSemana,
+  esFechaValidaISO,
+  esHoraValida,
+} from '@/lib/fechas';
+import {
+  normalizarTelefonoInternacional,
+  validarCorreoCliente,
+  validarNombreCliente,
+  validarTelefonoCliente,
+} from '@/lib/validaciones';
 
-// ── Constantes ──────────────────────────────────────────────────────────────
-
-/** Duración de cada bloque en minutos (igual que datos-mock.ts). */
-const DURACION_MINUTOS = 30;
-
-/** Anticipación mínima en minutos para reservar (igual que datos-mock.ts). */
+/** RN03: anticipación mínima en minutos para reservar. */
 const ANTICIPACION_MINIMA_MINUTOS = 120;
-
-// ── Validación ───────────────────────────────────────────────────────────────
 
 interface Body {
   nombre: string;
@@ -48,51 +45,31 @@ type Errores = Partial<Record<keyof Body, string>>;
 function validar(body: Partial<Body>): Errores {
   const e: Errores = {};
 
-  // nombre
-  const nombre = (body.nombre ?? '').trim();
-  if (!nombre) e.nombre = 'Escribe tu nombre.';
-  else if (nombre.length < 2) e.nombre = 'El nombre es muy corto.';
-  else if (nombre.length > 100) e.nombre = 'El nombre es demasiado largo.';
+  const errNombre = validarNombreCliente(typeof body.nombre === 'string' ? body.nombre : '');
+  if (errNombre) e.nombre = errNombre;
 
-  // telefono: exactamente 8 dígitos
-  const tel = (body.telefono ?? '').replace(/\s/g, '');
-  if (!tel) e.telefono = 'Escribe tu número de celular.';
-  else if (!/^\d{8}$/.test(tel)) e.telefono = 'Deben ser 8 dígitos después de +56 9.';
+  const errTel = validarTelefonoCliente(typeof body.telefono === 'string' ? body.telefono : '');
+  if (errTel) e.telefono = errTel;
 
-  // correo
-  const correo = (body.correo ?? '').trim();
-  if (!correo) e.correo = 'Escribe tu correo.';
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) e.correo = 'Revisa el formato del correo.';
+  const errCorreo = validarCorreoCliente(typeof body.correo === 'string' ? body.correo : '');
+  if (errCorreo) e.correo = errCorreo;
 
-  // fecha
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(body.fecha ?? '')) e.fecha = 'Fecha inválida.';
+  if (typeof body.fecha !== 'string' || !esFechaValidaISO(body.fecha)) {
+    e.fecha = 'Fecha inválida.';
+  }
 
-  // hora
-  if (!/^\d{2}:\d{2}$/.test(body.hora ?? '')) e.hora = 'Hora inválida.';
+  if (typeof body.hora !== 'string' || !esHoraValida(body.hora)) {
+    e.hora = 'Hora inválida.';
+  }
 
-  // aceptaAvisos: solo verificamos que sea boolean si viene
   if (body.aceptaAvisos !== undefined && typeof body.aceptaAvisos !== 'boolean') {
-    e.aceptaAvisos = 'Valor inválido.';
+    e.aceptaAvisos = 'El consentimiento de avisos debe ser verdadero o falso.';
   }
 
   return e;
 }
 
-/** Convierte minutos a "HH:MM". */
-function minutosAHora(m: number): string {
-  return `${Math.floor(m / 60).toString().padStart(2, '0')}:${(m % 60).toString().padStart(2, '0')}`;
-}
-
-/** Convierte "HH:MM" a minutos. */
-function horaAMinutos(h: string): number {
-  const [hh, mm] = h.split(':').map(Number);
-  return hh * 60 + mm;
-}
-
-// ── Handler ───────────────────────────────────────────────────────────────────
-
 export async function POST(req: NextRequest) {
-  // ── 1. Parsear y validar el body ───────────────────────────────────────────
   let body: Partial<Body>;
   try {
     body = await req.json();
@@ -105,63 +82,148 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'datos inválidos', detalle: errores }, { status: 400 });
   }
 
-  // Desde aquí sabemos que los campos están completos y bien formados.
-  const { nombre, telefono, correo, fecha, hora, aceptaAvisos = false } = body as Body;
+  const nombre = (body.nombre as string).trim();
+  const correo = (body.correo as string).trim().toLowerCase();
+  const telefonoNormalizado = normalizarTelefonoInternacional(body.telefono as string);
+  const fecha = body.fecha as string;
+  const hora = body.hora as string;
+  const aceptaAvisos = body.aceptaAvisos === true;
+
+  if (!telefonoNormalizado) {
+    return NextResponse.json(
+      {
+        error: 'datos inválidos',
+        detalle: { telefono: 'Teléfono internacional inválido.' },
+      },
+      { status: 400 },
+    );
+  }
 
   try {
     const supabase = createAdminSupabaseClient();
 
-    // ── 2. Verificar que el bloque sigue siendo reservable ─────────────────
-    // (re-validación en el servidor; la pantalla ya lo chequeó pero pueden
-    // pasar varios segundos entre que el usuario abrió M02 y envió el form)
-    const inicioUTC = aInstanteUTC(fecha, hora);
-    const finUTC = new Date(inicioUTC.getTime() + DURACION_MINUTOS * 60_000);
+    // 1. Verificar horario configurado del día y alineación del bloque (RN01)
+    const dia = diaSemana(fecha);
+    const { data: horario, error: errHorario } = await supabase
+      .from('horarios')
+      .select('hora_apertura, hora_cierre, duracion_minutos')
+      .eq('dia_semana', dia)
+      .maybeSingle();
 
-    // Anticipación mínima
-    const ahoraMs = Date.now();
-    if (inicioUTC.getTime() - ahoraMs < ANTICIPACION_MINIMA_MINUTOS * 60_000) {
+    if (errHorario) throw errHorario;
+    if (!horario) {
       return NextResponse.json(
-        { error: 'datos inválidos', detalle: { hora: 'Esa hora ya no está disponible.' } },
+        {
+          error: 'No hay atención configurada para ese día.',
+          detalle: { fecha: 'No hay atención ese día.' },
+        },
         { status: 400 },
       );
     }
 
-    // ── 3. Crear o reutilizar el cliente ───────────────────────────────────
-    // Buscamos por teléfono (identificador principal para WhatsApp).
-    const telCompleto = `+569${telefono.replace(/\s/g, '')}`;
+    const apertura = aMinutos(horario.hora_apertura);
+    const cierre = aMinutos(horario.hora_cierre);
+    const duracion: number = horario.duracion_minutos;
+    const minutosHora = aMinutos(hora);
 
-    const { data: clienteExistente } = await supabase
+    const esBloqueValido =
+      minutosHora >= apertura &&
+      minutosHora + duracion <= cierre &&
+      (minutosHora - apertura) % duracion === 0;
+
+    if (!esBloqueValido) {
+      return NextResponse.json(
+        {
+          error: 'El horario elegido no corresponde a un bloque válido de atención.',
+          detalle: { hora: 'Horario fuera de los bloques de atención.' },
+        },
+        { status: 400 },
+      );
+    }
+
+    // 2. Verificar que la fecha no esté bloqueada (feriados / vacaciones)
+    const { data: bloqueo, error: errBloqueo } = await supabase
+      .from('bloqueos')
+      .select('motivo')
+      .eq('fecha', fecha)
+      .maybeSingle();
+
+    if (errBloqueo) throw errBloqueo;
+    if (bloqueo) {
+      return NextResponse.json(
+        {
+          error: bloqueo.motivo
+            ? `El día está bloqueado (${bloqueo.motivo}).`
+            : 'El día seleccionado está bloqueado.',
+        },
+        { status: 409 },
+      );
+    }
+
+    // 3. Convertir a UTC (RNF11) y validar RN02 / RN03
+    const inicioUTC = aInstanteUTC(fecha, hora);
+    const finUTC = new Date(inicioUTC.getTime() + duracion * 60_000);
+
+    if (inicioUTC.getTime() - Date.now() < ANTICIPACION_MINIMA_MINUTOS * 60_000) {
+      return NextResponse.json(
+        {
+          error: 'datos inválidos',
+          detalle: { hora: 'Esa hora ya pasó o no cumple la anticipación mínima de 2 horas.' },
+        },
+        { status: 400 },
+      );
+    }
+
+    // 4. Crear o reutilizar cliente por teléfono internacional
+    const { data: clienteExistente, error: errBuscarCliente } = await supabase
       .from('clientes')
       .select('id')
-      .eq('telefono', telCompleto)
+      .eq('telefono', telefonoNormalizado)
       .maybeSingle();
+
+    if (errBuscarCliente) throw errBuscarCliente;
 
     let clienteId: string;
 
     if (clienteExistente) {
-      // Actualiza nombre/correo/avisos por si cambiaron.
-      await supabase
+      const { error: errActualizar } = await supabase
         .from('clientes')
-        .update({ nombre: nombre.trim(), correo: correo.trim(), acepta_avisos: aceptaAvisos })
+        .update({ nombre, correo, acepta_avisos: aceptaAvisos })
         .eq('id', clienteExistente.id);
+
+      if (errActualizar) throw errActualizar;
       clienteId = clienteExistente.id;
     } else {
       const { data: nuevoCliente, error: errCliente } = await supabase
         .from('clientes')
         .insert({
-          nombre: nombre.trim(),
-          telefono: telCompleto,
-          correo: correo.trim().toLowerCase(),
+          nombre,
+          telefono: telefonoNormalizado,
+          correo,
           acepta_avisos: aceptaAvisos,
         })
         .select('id')
         .single();
 
-      if (errCliente) throw errCliente;
-      clienteId = nuevoCliente.id;
+      if (errCliente) {
+        const esTelefonoDuplicado = (errCliente as { code?: string }).code === '23505';
+        if (!esTelefonoDuplicado) throw errCliente;
+
+        // En caso de carrera concurrente con el mismo teléfono, reutilizar fila existente
+        const { data: clienteConcurrente, error: errRebuscar } = await supabase
+          .from('clientes')
+          .select('id')
+          .eq('telefono', telefonoNormalizado)
+          .single();
+
+        if (errRebuscar) throw errRebuscar;
+        clienteId = clienteConcurrente.id;
+      } else {
+        clienteId = nuevoCliente.id;
+      }
     }
 
-    // ── 4. Insertar la cita ────────────────────────────────────────────────
+    // 5. Insertar la cita (PostgreSQL genera token_gestion y valida citas_inicio_activa)
     const { data: cita, error: errCita } = await supabase
       .from('citas')
       .insert({
@@ -173,20 +235,21 @@ export async function POST(req: NextRequest) {
       .select('id, inicio, fin, token_gestion')
       .single();
 
-    // ── 5. Control de doble reserva (código 23505) ─────────────────────────
-    // El índice citas_inicio_activa impide dos citas en el mismo instante UTC.
+    // 6. Control de doble reserva (código 23505 / índice citas_inicio_activa)
     if (errCita) {
       const esDuplicado =
         (errCita as { code?: string }).code === '23505' ||
         errCita.message?.includes('citas_inicio_activa');
 
       if (esDuplicado) {
-        return NextResponse.json({ error: 'hora ocupada' }, { status: 409 });
+        return NextResponse.json(
+          { error: 'Ese horario acaba de ser reservado' },
+          { status: 409 },
+        );
       }
       throw errCita;
     }
 
-    // ── 6. Responder con los datos necesarios para M03 ─────────────────────
     return NextResponse.json(
       {
         cita: {
@@ -194,7 +257,7 @@ export async function POST(req: NextRequest) {
           inicio: cita.inicio,
           fin: cita.fin,
           horaInicio: hora,
-          horaFin: minutosAHora(horaAMinutos(hora) + DURACION_MINUTOS),
+          horaFin: aHora(minutosHora + duracion),
           token_gestion: cita.token_gestion,
           fecha,
         },

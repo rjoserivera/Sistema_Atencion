@@ -95,7 +95,8 @@ export function SelectorFechaHora({ seleccionInicial = null, onContinuar }: Sele
     return () => control.abort();
   }, [ahora]);
 
-  const { bloques, cargando: cargandoBloques } = useDisponibilidad(fecha);
+  const { bloques, cargando: cargandoBloques, error: errorBloques, motivo: motivoBloqueo } =
+    useDisponibilidad(fecha);
 
   if (!ahora) return <EsqueletoSelector />;
 
@@ -167,6 +168,22 @@ export function SelectorFechaHora({ seleccionInicial = null, onContinuar }: Sele
               <p className="text-sm text-zinc-600 dark:text-zinc-400">{conMayusculaInicial(fechaLarga(fecha))}</p>
               {cargandoBloques ? (
                 <div className="h-24 animate-pulse rounded-xl bg-zinc-100 dark:bg-zinc-900" aria-busy="true" aria-label="Cargando horarios" />
+              ) : errorBloques === 'bloqueado' ? (
+                <p
+                  role="status"
+                  className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+                >
+                  {motivoBloqueo
+                    ? `Día no disponible (${motivoBloqueo}). Elige otra fecha.`
+                    : 'Este día no tiene atención disponible. Elige otra fecha.'}
+                </p>
+              ) : errorBloques === 'red' ? (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200"
+                >
+                  No se pudieron cargar los horarios. Revisa tu conexión e intenta nuevamente.
+                </p>
               ) : (
                 <>
                   <GrillaHoras bloques={bloques} horaSeleccionada={hora} onSeleccionarHora={setHora} />

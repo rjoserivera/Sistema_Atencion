@@ -9,7 +9,6 @@ import {
   type KeyboardEvent,
 } from "react";
 import { useRouter } from "next/navigation";
-<<<<<<< HEAD
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
@@ -34,39 +33,6 @@ import {
 import { AdminLoginNavbar } from "./AdminLoginNavbar";
 import { RelojMascota } from "./RelojMascota";
 import "./login-den.css";
-=======
-import { CREDENCIALES_DEMO } from "./sesion-mock";
-import { createBrowserSupabaseClient } from "@/lib/supabase/client";
-
-type Tema = "claro" | "oscuro";
-const EVENTO_TEMA = "sistema-atencion-tema-cambio";
-
-function suscribirTema(callback: () => void): () => void {
-  if (typeof window === "undefined") return () => {};
-  const onChange = () => callback();
-  window.addEventListener("storage", onChange);
-  window.addEventListener(EVENTO_TEMA, onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(EVENTO_TEMA, onChange);
-  };
-}
-
-function obtenerTemaActual(): Tema {
-  if (typeof window === "undefined") return "claro";
-  try {
-    const guardado = window.localStorage.getItem("tema");
-    if (guardado === "oscuro" || guardado === "claro") {
-      return guardado;
-    }
-  } catch {
-    // Ignorar errores de almacenamiento
-  }
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "oscuro"
-    : "claro";
-}
->>>>>>> origin/cristianm/21-12-2026/autenticacion-gestion
 
 interface ErroresFormulario {
   correo?: string;
@@ -95,32 +61,6 @@ function validarCampos(correo: string, clave: string): ErroresFormulario {
   return errores;
 }
 
-<<<<<<< HEAD
-=======
-async function iniciarSesionSupabase(
-  correo: string,
-  clave: string
-): Promise<{ ok: boolean; mensaje?: string }> {
-  const supabase = createBrowserSupabaseClient();
-  const { error } = await supabase.auth.signInWithPassword({
-    email: correo.trim(),
-    password: clave,
-  });
-
-  if (error) {
-    return {
-      ok: false,
-      mensaje:
-        error.message === 'Invalid login credentials'
-          ? 'Correo o contraseña incorrectos.'
-          : 'Error al iniciar sesión. Intenta de nuevo.',
-    };
-  }
-
-  return { ok: true };
-}
-
->>>>>>> origin/cristianm/21-12-2026/autenticacion-gestion
 export function LoginAdminForm() {
   const router = useRouter();
   const reducido = useReducedMotion();
@@ -432,7 +372,6 @@ export function LoginAdminForm() {
     setErrores({});
     setCargando(true);
 
-<<<<<<< HEAD
     try {
       const resultado = await solicitarRecuperacionClave(correoLimpio);
       if (resultado.error) {
@@ -450,13 +389,6 @@ export function LoginAdminForm() {
       setErrorGeneral("Error al conectar con Supabase. Intenta nuevamente.");
       dispararSacudida();
       setCargando(false);
-=======
-    const resultado = await iniciarSesionSupabase(correo, clave);
-
-    if (resultado.ok) {
-      router.replace("/admin/panel");
-      return;
->>>>>>> origin/cristianm/21-12-2026/autenticacion-gestion
     }
   }
 
@@ -492,69 +424,6 @@ export function LoginAdminForm() {
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="hidden flex-col lg:col-span-5 lg:flex"
           >
-<<<<<<< HEAD
-<<<<<<< HEAD
-            <div className="flex items-center justify-between border-b border-[#0891B2]/15 pb-4 dark:border-[#00D2D3]/20">
-              <div>
-                <span className="font-mono text-[10px] font-bold tracking-[0.16em] text-[#0891B2] uppercase dark:text-[#00D2D3]">
-                  Motor de agenda · Control y avisos
-                </span>
-                <h2 className="mt-1 text-xl font-black tracking-tight text-[#121316] dark:text-white">
-                  Todo lo que controlas en tu panel
-                </h2>
-              </div>
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#121316] text-[#00D2D3] dark:bg-[#00D2D3] dark:text-[#121316]">
-                <CalendarClock className="h-5 w-5" />
-              </span>
-=======
-            <h1 className="text-2xl font-semibold">Iniciar sesión</h1>
-            <p className="mt-1 text-sm text-[#5B6B79] dark:text-[#9AACB8]">
-              Acceso solo para administradores.
-            </p>
-
-            {/* Credenciales ficticias de prueba */}
-            <div className="mt-4 rounded-lg border border-[#C9E1E4] bg-[#F2F8F9] p-3 text-xs text-[#14202B] dark:border-[#244B52] dark:bg-[#10262A] dark:text-[#D5E6E9]">
-              <p className="font-semibold text-[#0F4C55] dark:text-[#6CC0CC]">
-                Credenciales de prueba (Supabase Auth)
-              </p>
-              <p className="mt-1">
-                Correo: <code className="font-mono">{CREDENCIALES_DEMO.correo}</code>
-                <br />
-                Contraseña: <code className="font-mono">{CREDENCIALES_DEMO.clave}</code>
-              </p>
-              <button
-                type="button"
-                onClick={rellenarDemo}
-                className="mt-2 font-medium text-[#0F4C55] underline hover:no-underline dark:text-[#6CC0CC]"
-              >
-                Autocompletar credenciales demo
-              </button>
->>>>>>> origin/cristianm/21-12-2026/autenticacion-gestion
-            </div>
-
-            <div className="grid gap-3">
-              <div className="rounded-2xl border border-white/80 bg-white/85 p-3.5 shadow-sm backdrop-blur-sm transition-transform duration-200 hover:-translate-y-0.5 dark:border-white/10 dark:bg-[#121316]/75">
-                <div className="flex items-start gap-3">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#121316] text-[#00D2D3]">
-                    <Radio className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <strong className="block text-xs font-bold text-[#121316] dark:text-white">
-                      Agenda en tiempo real
-                    </strong>
-                    <span className="mt-0.5 block text-[11px] leading-relaxed text-neutral-600 dark:text-neutral-300">
-                      Confirma, reagenda o cancela citas al instante con sincronización automática.
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-black/10 bg-[#121316] p-3.5 text-white shadow-sm transition-transform duration-200 hover:-translate-y-0.5 dark:border-[#00D2D3]/30">
-                <div className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#00D2D3]" />
-                  <span className="font-mono text-[10px] font-bold tracking-wider text-[#00D2D3]">
-                    BLOQUEO ANTI-CHOQUES
-=======
             <div className="mb-3 inline-flex w-fit items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-semibold tracking-wide text-slate-600 shadow-xs dark:border-white/[0.08] dark:bg-zinc-900 dark:text-zinc-400">
               <span className="h-1.5 w-1.5 rounded-full bg-teal-600 dark:bg-teal-400" />
               Panel administrativo
@@ -580,7 +449,6 @@ export function LoginAdminForm() {
                   <span className="mt-0.5 block text-[13px] leading-relaxed text-slate-500 dark:text-zinc-400">
                     Confirma, reagenda o cancela citas al instante con
                     sincronización automática.
->>>>>>> Joser/19-12-2026/Login-diseño-y-conecciones
                   </span>
                 </div>
               </li>

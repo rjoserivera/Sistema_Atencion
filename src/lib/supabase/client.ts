@@ -1,5 +1,4 @@
 import { createBrowserClient } from '@supabase/ssr';
-<<<<<<< HEAD
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 let browserClient: SupabaseClient | null = null;
@@ -28,12 +27,4 @@ export function createBrowserSupabaseClient(): SupabaseClient {
   }
 
   return client;
-=======
-
-export function createBrowserSupabaseClient() {
-  return createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
->>>>>>> origin/cristianm/21-12-2026/autenticacion-gestion
 }

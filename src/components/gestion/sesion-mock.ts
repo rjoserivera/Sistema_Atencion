@@ -40,23 +40,29 @@ export function useSesionAdmin(): {
       return;
     }
 
-    supabase.auth.getSession().then(({ data }) => {
-      if (!activo) return;
-      const user = data.session?.user;
-      setEstado({
-        hidratado: true,
-        sesion: user
-          ? {
-              id: user.id,
-              correo: user.email ?? "",
-              nombre:
-                (user.user_metadata?.nombre as string | undefined) ??
-                "Administrador",
-              iniciadaEn: user.last_sign_in_at ?? new Date().toISOString(),
-            }
-          : null,
+    supabase.auth
+      .getUser()
+      .then(({ data }) => {
+        if (!activo) return;
+        const user = data.user;
+        setEstado({
+          hidratado: true,
+          sesion: user
+            ? {
+                id: user.id,
+                correo: user.email ?? "",
+                nombre:
+                  (user.user_metadata?.nombre as string | undefined) ??
+                  "Administrador",
+                iniciadaEn: user.last_sign_in_at ?? new Date().toISOString(),
+              }
+            : null,
+        });
+      })
+      .catch(() => {
+        if (!activo) return;
+        setEstado({ hidratado: true, sesion: null });
       });
-    });
 
     const {
       data: { subscription },

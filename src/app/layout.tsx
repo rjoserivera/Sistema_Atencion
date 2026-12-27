@@ -26,9 +26,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="es"
       data-type="software"
+      suppressHydrationWarning
       className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-white text-[#121316] selection:bg-[#00D2D3] selection:text-[#121316]">
+      <body
+        suppressHydrationWarning
+        className="min-h-full flex flex-col bg-white text-[#121316] selection:bg-[#00D2D3] selection:text-[#121316]"
+      >
         <LenisProvider>{children}</LenisProvider>
       </body>
     </html>

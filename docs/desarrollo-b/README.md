@@ -8,6 +8,7 @@ Bitácora de la funcionalidad **B**: panel administrativo para visualizar las ci
 | [Mockups](mockups.md) | Diseño de M06 en computador y celular, tarjetas de resumen y estados visuales |
 | [Casos de uso](casos-de-uso.md) | Especificación de CU06 y CU07 aplicada al panel administrativo |
 | [Diagramas](diagramas.md) | Arquitectura de componentes, estados de cita/aviso y flujo del panel |
+| [Conexión portada](conexion-portada.md) | Endpoint `GET /api/resumen-publico` y conexión de `LivePanel` con Supabase (`RNF03`) |
 
 > Documentos generales del proyecto: [02 · Requisitos](../02-requisitos.md), [03 · Casos de uso](../03-casos-de-uso.md), [05 · Modelo de datos](../05-modelo-datos.md), [06 · Arquitectura](../06-arquitectura.md), [07 · Mockups](../07-mockups.md), [09 · Guía de ramas](../09-guia-de-ramas.md) y [Tareas iniciales](../../TAREAS_INICIALES.md).
 

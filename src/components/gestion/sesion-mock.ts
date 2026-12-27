@@ -1,110 +1,141 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
+import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
-export interface SesionAdminMock {
+export interface SesionAdmin {
+  id: string;
   correo: string;
   nombre: string;
   iniciadaEn: string;
 }
 
-export const CLAVE_SESION_ADMIN = "sistema_atencion_admin_sesion";
-const EVENTO_SESION = "sistema-atencion-sesion-cambio";
-
-export const CREDENCIALES_DEMO = {
-  correo: "admin@negocio.cl",
-  clave: "admin123",
-} as const;
-
-function parsearSesion(raw: string | null): SesionAdminMock | null {
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw) as Partial<SesionAdminMock>;
-    if (!parsed || typeof parsed.correo !== "string" || !parsed.correo) {
-      return null;
-    }
-    return {
-      correo: parsed.correo,
-      nombre: typeof parsed.nombre === "string" ? parsed.nombre : "Administrador",
-      iniciadaEn:
-        typeof parsed.iniciadaEn === "string"
-          ? parsed.iniciadaEn
-          : new Date().toISOString(),
-    };
-  } catch {
-    return null;
-  }
-}
-
-function suscribirSesion(callback: () => void): () => void {
-  if (typeof window === "undefined") return () => {};
-  const onChange = () => callback();
-  window.addEventListener("storage", onChange);
-  window.addEventListener(EVENTO_SESION, onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(EVENTO_SESION, onChange);
-  };
-}
-
-function obtenerRawSesion(): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return window.localStorage.getItem(CLAVE_SESION_ADMIN);
-  } catch {
-    return null;
-  }
-}
-
-function suscribirVacio(): () => void {
-  return () => {};
-}
-
+/**
+ * Hook que escucha la sesión real de Supabase Auth en el navegador.
+ */
 export function useSesionAdmin(): {
   hidratado: boolean;
-  sesion: SesionAdminMock | null;
+  sesion: SesionAdmin | null;
 } {
-  const hidratado = useSyncExternalStore(
-    suscribirVacio,
-    () => true,
-    () => false
-  );
-  const raw = useSyncExternalStore(
-    suscribirSesion,
-    obtenerRawSesion,
-    () => null
-  );
-  const sesion = useMemo(() => parsearSesion(raw), [raw]);
+  const [estado, setEstado] = useState<{
+    hidratado: boolean;
+    sesion: SesionAdmin | null;
+  }>({ hidratado: false, sesion: null });
 
-  return { hidratado, sesion };
+  useEffect(() => {
+    let activo = true;
+    const supabase = createBrowserSupabaseClient();
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (!activo) return;
+      const user = data.session?.user;
+      setEstado({
+        hidratado: true,
+        sesion: user
+          ? {
+              id: user.id,
+              correo: user.email ?? "",
+              nombre:
+                (user.user_metadata?.nombre as string | undefined) ??
+                "Administrador",
+              iniciadaEn: user.last_sign_in_at ?? new Date().toISOString(),
+            }
+          : null,
+      });
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!activo) return;
+      const user = session?.user;
+      setEstado({
+        hidratado: true,
+        sesion: user
+          ? {
+              id: user.id,
+              correo: user.email ?? "",
+              nombre:
+                (user.user_metadata?.nombre as string | undefined) ??
+                "Administrador",
+              iniciadaEn: user.last_sign_in_at ?? new Date().toISOString(),
+            }
+          : null,
+      });
+    });
+
+    return () => {
+      activo = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  return estado;
 }
 
-export function guardarSesionAdmin(correo: string): SesionAdminMock {
-  const sesion: SesionAdminMock = {
-    correo,
-    nombre: "Administrador Demo",
-    iniciadaEn: new Date().toISOString(),
-  };
+/**
+ * Inicia sesión con correo y contraseña usando Supabase Auth.
+ */
+export async function iniciarSesionAdmin(
+  correo: string,
+  clave: string
+): Promise<{ error?: string; nombre?: string }> {
+  const supabase = createBrowserSupabaseClient();
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: correo.trim(),
+    password: clave,
+  });
 
-  if (typeof window !== "undefined") {
-    try {
-      window.localStorage.setItem(CLAVE_SESION_ADMIN, JSON.stringify(sesion));
-      window.dispatchEvent(new Event(EVENTO_SESION));
-    } catch {
-      // Ignorar errores de almacenamiento (modo privado restrictivo)
+  if (error) {
+    const msg = error.message.toLowerCase();
+    if (msg.includes("invalid login credentials")) {
+      return { error: "Correo o contraseña incorrectos." };
     }
+    if (msg.includes("email not confirmed")) {
+      return { error: "Tu cuenta aún no ha confirmado el correo electrónico." };
+    }
+    return { error: "No pudimos iniciar sesión. Intenta nuevamente." };
   }
 
-  return sesion;
+  const user = data.user;
+  const nombre =
+    (user?.user_metadata?.nombre as string | undefined)?.trim() ||
+    user?.email ||
+    correo.trim();
+
+  return { nombre };
 }
 
-export function cerrarSesionAdmin(): void {
-  if (typeof window === "undefined") return;
+/**
+ * Envía un correo de recuperación de contraseña usando Supabase Auth.
+ */
+export async function solicitarRecuperacionClave(
+  correo: string
+): Promise<{ error?: string }> {
+  const supabase = createBrowserSupabaseClient();
+  const redirectTo =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/admin/login`
+      : undefined;
 
-  try {
-    window.localStorage.removeItem(CLAVE_SESION_ADMIN);
-    window.dispatchEvent(new Event(EVENTO_SESION));
-  } catch {
-    // Ignorar errores de almacenamiento
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    correo.trim(),
+    redirectTo ? { redirectTo } : undefined
+  );
+
+  if (error) {
+    return {
+      error: "No pudimos enviar el correo de recuperación. Intenta en unos minutos.",
+    };
   }
+
+  return {};
+}
+
+/**
+ * Cierra la sesión activa en Supabase Auth.
+ */
+export async function cerrarSesionAdmin(): Promise<void> {
+  const supabase = createBrowserSupabaseClient();
+  await supabase.auth.signOut();
 }

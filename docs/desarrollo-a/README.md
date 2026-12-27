@@ -205,10 +205,15 @@ Estos ítems dependen de lo que entreguen los otros integrantes. Se trabajan en 
 - [ ] Verificar que las citas creadas por `POST /api/citas` aparezcan en el panel de B sin recargar.
   > La cita se guarda en la tabla `citas` con `estado = 'activa'`. B solo necesita suscribirse a esa tabla.
 
+- **Mejoras Nivel 4 (26 dic 2026 · rama `Matiasz/26-12-2026/nivel4-logica-api`, ver [11 · Nivel 4](../11-nivel4-logica-y-api.md)):**
+  - [x] Utilidades de fechas y zona horaria `America/Santiago` centralizadas en `src/lib/fechas.ts` (incluye `rangoDiaSantiagoUTC` para consultar citas del día completo en Chile y `esFechaValidaISO`).
+  - [x] `GET /api/disponibilidad`: corregido el filtro UTC a `rangoDiaSantiagoUTC`, exclusión de fechas pasadas (`RN02`) y detección de traslapes `[inicio, fin)`.
+  - [x] `POST /api/citas`: validaciones compartidas en `src/lib/validaciones.ts` (acepta 8 dígitos y E.164 internacional), validación en servidor de `horarios` y `bloqueos`, y respuesta `409` con `"Ese horario acaba de ser reservado"`.
+
 #### Mejoras propias
 
 - [ ] **Feriados automáticos.** Cargar los feriados de Chile desde la API pública `api.boostr.cl/holidays.json` y compararlos con la tabla `bloqueos`. Actualmente solo hay Navidad y Año Nuevo en el seed.
-- [ ] **Validaciones compartidas.** Mover la función `validar` de `FormularioDatos.tsx` a `src/lib/validaciones.ts` para que la use también `POST /api/citas` y no queden dos versiones desalineadas.
+- [x] **Validaciones compartidas.** Movidas a `src/lib/validaciones.ts` para compartirlas con `POST /api/citas`.
 - [ ] **Push y pull request** de la rama `cristianm/2026-12-13/reserva-pantallas` para revisión de otro integrante (RNF12).
 
 ### 3.2 Semana 4 · 28 dic–1 ene 2027 · Integración final y pruebas

@@ -4,6 +4,11 @@ import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from 're
 import type { SeleccionFechaHora } from './SelectorFechaHora';
 import { DURACION_CITA_MINUTOS } from './datos-mock';
 import { aHora, aMinutos, fechaCorta } from './fechas';
+import {
+  normalizarTelefonoInternacional,
+  validarCorreoCliente,
+  validarNombreCliente,
+} from '@/lib/validaciones';
 
 export interface DatosCliente {
   nombre: string;
@@ -34,16 +39,16 @@ function formatearTelefono(digitos: string): string {
 
 function validar(datos: DatosCliente): Errores {
   const errores: Errores = {};
-  const nombre = datos.nombre.trim();
-  if (nombre.length === 0) errores.nombre = 'Escribe tu nombre.';
-  else if (nombre.length < 2) errores.nombre = 'El nombre es muy corto.';
+  const errNombre = validarNombreCliente(datos.nombre);
+  if (errNombre) errores.nombre = errNombre;
 
   if (datos.telefono.length === 0) errores.telefono = 'Escribe tu número de celular.';
-  else if (datos.telefono.length !== 8) errores.telefono = 'Deben ser 8 dígitos después de +56 9.';
+  else if (datos.telefono.length !== 8 || !normalizarTelefonoInternacional(datos.telefono)) {
+    errores.telefono = 'Deben ser 8 dígitos después de +56 9.';
+  }
 
-  const correo = datos.correo.trim();
-  if (correo.length === 0) errores.correo = 'Escribe tu correo.';
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) errores.correo = 'Revisa el formato del correo.';
+  const errCorreo = validarCorreoCliente(datos.correo);
+  if (errCorreo) errores.correo = errCorreo;
 
   return errores;
 }
@@ -137,6 +142,7 @@ export function FormularioDatos({
   const [intentoEnviar, setIntentoEnviar] = useState(false);
   const [tocados, setTocados] = useState<Partial<Record<CampoValidado, boolean>>>({});
   const [enviando, setEnviando] = useState(false);
+  const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [listaAbierta, setListaAbierta] = useState(false);
   const [opcionActiva, setOpcionActiva] = useState(-1);
 
@@ -199,6 +205,7 @@ export function FormularioDatos({
     }
 
     setEnviando(true);
+    setErrorServidor(null);
     const limpios = { ...datos, nombre: datos.nombre.trim(), correo: datos.correo.trim().toLowerCase() };
 
     fetch('/api/citas', {
@@ -221,9 +228,12 @@ export function FormularioDatos({
         }
         if (!res.ok) {
           const json = await res.json().catch(() => ({}));
-          // Si la API devuelve errores de campo, mostrarlos.
           if (json.detalle) {
             setIntentoEnviar(true);
+            const primerDetalle = Object.values(json.detalle as Record<string, string>)[0];
+            setErrorServidor(primerDetalle || json.error || 'No se pudo confirmar la cita.');
+          } else {
+            setErrorServidor(json.error || 'No se pudo confirmar la cita. Intenta nuevamente.');
           }
           setEnviando(false);
           return;
@@ -231,7 +241,10 @@ export function FormularioDatos({
         const json = await res.json();
         onConfirmar(limpios, json.cita as ResultadoCita);
       })
-      .catch(() => setEnviando(false));
+      .catch(() => {
+        setErrorServidor('Error de conexión al confirmar la cita. Intenta nuevamente.');
+        setEnviando(false);
+      });
   }
 
   return (
@@ -397,6 +410,15 @@ export function FormularioDatos({
           </span>
         </span>
       </label>
+
+      {errorServidor && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200"
+        >
+          {errorServidor}
+        </div>
+      )}
 
       <button
         type="submit"

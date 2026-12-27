@@ -98,15 +98,15 @@ Con el Nivel 1 y el Nivel 2 listos, cada integrante toma **un segmento propio** 
 
 Conectar las pantallas con la base de datos y hacer cumplir las reglas de negocio (`RN01`–`RN08`).
 
-- [ ] **4.1 Utilidades de fechas y zona horaria (`America/Santiago`)**
+- [x] **4.1 Utilidades de fechas y zona horaria (`America/Santiago`)**
   - Guardar siempre en UTC en PostgreSQL y convertir a hora de Chile al mostrar y calcular bloques (`RNF11`).
-- [ ] **4.2 Endpoint de disponibilidad (`GET /api/disponibilidad`)** *(Integrante A)*
+- [x] **4.2 Endpoint de disponibilidad (`GET /api/disponibilidad`)** *(Integrante A)*
   - Leer `horarios`, `bloqueos` y `citas` activas del día elegido.
   - Calcular bloques libres de 30 minutos (`RN01`), excluyendo horas pasadas (`RN02`) y respetando la anticipación mínima (`RN03`).
-- [ ] **4.3 Endpoint de creación de cita (`POST /api/citas`)** *(Integrante A)*
+- [x] **4.3 Endpoint de creación de cita (`POST /api/citas`)** *(Integrante A)*
   - Validar formato de datos (nombre, teléfono internacional, correo) y consentimiento (`RN08`).
   - Crear o reutilizar cliente y guardar la cita generando su `token_gestion`.
-- [ ] **4.4 Protección anti doble reserva en PostgreSQL (`RF03` / `RNF07`)** *(Integrante A)*
+- [x] **4.4 Protección anti doble reserva en PostgreSQL (`RF03` / `RNF07`)** *(Integrante A)*
   - Crear el índice único parcial `citas_inicio_activa` sobre `citas (inicio) where estado <> 'cancelada'`.
   - Capturar en la API el error de clave duplicada de PostgreSQL y devolver un mensaje claro al usuario ("Ese horario acaba de ser reservado").
 

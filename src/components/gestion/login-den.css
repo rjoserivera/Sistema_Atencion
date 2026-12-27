@@ -5,10 +5,10 @@
    ============================================================ */
 
 .den-auth {
-  --den-accent: #00d2d3;
-  --den-accent-2: #5ce8e9;
-  --den-accent-deep: #0891b2;
-  --den-charcoal: #121316;
+  --den-accent: #0d9488;
+  --den-accent-2: #2dd4bf;
+  --den-accent-deep: #0f766e;
+  --den-charcoal: #0f172a;
   --den-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --den-ease-out: cubic-bezier(0.22, 0.72, 0.16, 1);
 
@@ -17,6 +17,29 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.dark .den-auth {
+  --den-accent: #14b8a6;
+  --den-accent-2: #5eead4;
+  --den-accent-deep: #0d9488;
+  --den-charcoal: #09090b;
+}
+
+/* Fondo arquitectónico sutil (grilla desvanecida) */
+.login-bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 78% 68% at 50% 42%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 78% 68% at 50% 42%, #000 35%, transparent 100%);
+}
+
+.dark .login-bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
 }
 
 /* ===================== MASCOTA RELOJ ===================== */
@@ -185,9 +208,17 @@
   border-radius: inherit;
   pointer-events: none;
   background: radial-gradient(
-    280px circle at var(--mx, 50%) var(--my, -10%),
-    rgba(0, 210, 211, 0.14),
-    transparent 48%
+    260px circle at var(--mx, 50%) var(--my, -10%),
+    rgba(13, 148, 136, 0.055),
+    transparent 52%
+  );
+}
+
+.dark .den-card__sheen {
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, -10%),
+    rgba(45, 212, 191, 0.065),
+    transparent 52%
   );
 }
 
@@ -199,14 +230,14 @@
 .den-field input {
   width: 100%;
   padding: 22px 16px 8px 42px;
-  font-size: 0.97rem;
+  font-size: 0.94rem;
   font-weight: 500;
-  color: #121316;
-  background: #f8fafb;
-  border: 1px solid rgba(18, 19, 22, 0.14);
-  border-radius: 14px;
+  color: #0f172a;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
   outline: none;
-  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
 .den-field--pass input {
@@ -216,21 +247,22 @@
 .den-field input:focus {
   border-color: var(--den-accent);
   background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(0, 210, 211, 0.22);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
 }
 
 .den-field.is-error input {
-  border-color: #ef4444;
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+  border-color: #dc2626;
+  background: #fef2f2;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
 }
 
 .den-field label {
   position: absolute;
   left: 42px;
   top: 16px;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 500;
-  color: #6b7280;
+  color: #64748b;
   pointer-events: none;
   transform-origin: left top;
   transition: transform 0.2s ease, color 0.2s ease;
@@ -238,35 +270,41 @@
 
 .den-field input:focus + label,
 .den-field input:not(:placeholder-shown) + label {
-  transform: translateY(-11px) scale(0.74);
+  transform: translateY(-11px) scale(0.75);
   color: var(--den-accent-deep);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .den-field.is-error input:focus + label,
 .den-field.is-error input:not(:placeholder-shown) + label {
-  color: #dc2626;
+  color: #b91c1c;
 }
 
 .dark .den-field input {
-  color: #f3f6f8;
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.14);
+  color: #f4f4f5;
+  background: #18181b;
+  border-color: rgba(255, 255, 255, 0.09);
 }
 
 .dark .den-field input:focus {
-  border-color: var(--den-accent);
-  background: rgba(255, 255, 255, 0.09);
-  box-shadow: 0 0 0 3px rgba(0, 210, 211, 0.25);
+  border-color: #14b8a6;
+  background: #1c1c20;
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.16);
+}
+
+.dark .den-field.is-error input {
+  border-color: rgba(248, 113, 113, 0.6);
+  background: rgba(127, 29, 29, 0.18);
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.12);
 }
 
 .dark .den-field label {
-  color: #9ca3af;
+  color: #71717a;
 }
 
 .dark .den-field input:focus + label,
 .dark .den-field input:not(:placeholder-shown) + label {
-  color: var(--den-accent);
+  color: #2dd4bf;
 }
 
 .dark .den-field.is-error input:focus + label,
@@ -278,31 +316,50 @@
 .doorbtn {
   position: relative;
   width: 100%;
-  min-height: 58px;
-  padding: 0 18px 0 24px;
+  min-height: 54px;
+  padding: 0 16px 0 22px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.98rem;
-  font-weight: 700;
+  font-size: 0.94rem;
+  font-weight: 600;
   color: #ffffff;
-  background: linear-gradient(135deg, #1b1e24 0%, #121316 60%, #090a0c 100%);
-  border: 1px solid rgba(0, 210, 211, 0.35);
-  border-radius: 16px;
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border: 1px solid #0f172a;
+  border-radius: 12px;
   cursor: pointer;
   isolation: isolate;
   box-shadow:
-    0 16px 30px -12px rgba(18, 19, 22, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  transition: transform 0.2s var(--den-ease-out), box-shadow 0.2s ease, border-color 0.2s ease;
+    0 1px 2px rgba(15, 23, 42, 0.12),
+    0 10px 24px -10px rgba(15, 23, 42, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: transform 0.2s var(--den-ease-out), box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
 .doorbtn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  border-color: rgba(0, 210, 211, 0.7);
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, #273449 0%, #162033 100%);
+  border-color: #1e293b;
   box-shadow:
-    0 22px 38px -12px rgba(0, 210, 211, 0.32),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    0 1px 2px rgba(15, 23, 42, 0.14),
+    0 16px 28px -12px rgba(15, 23, 42, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.dark .doorbtn {
+  background: linear-gradient(180deg, #27272a 0%, #18181b 100%);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 10px 24px -12px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.dark .doorbtn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #2e2e33 0%, #1f1f23 100%);
+  border-color: rgba(45, 212, 191, 0.45);
+  box-shadow:
+    0 14px 28px -12px rgba(20, 184, 166, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .doorbtn:active:not(:disabled) {
@@ -314,21 +371,21 @@
 }
 
 .doorbtn:focus-visible {
-  outline: 3px solid var(--den-accent);
+  outline: 2px solid var(--den-accent);
   outline-offset: 3px;
 }
 
 .doorbtn__label {
   position: relative;
   z-index: 1;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.005em;
   white-space: nowrap;
-  color: var(--den-accent);
+  color: #f8fafc;
   transition: opacity 0.3s ease;
 }
 
 .doorbtn.walking .doorbtn__label {
-  opacity: 0.7;
+  opacity: 0.72;
 }
 
 .dooric {
@@ -348,8 +405,8 @@
   height: 34px;
   border-radius: 5px;
   overflow: hidden;
-  background: linear-gradient(180deg, #0b1f22, #051012);
-  box-shadow: inset 0 0 0 1.5px rgba(0, 210, 211, 0.35);
+  background: linear-gradient(180deg, #09201f, #041010);
+  box-shadow: inset 0 0 0 1.5px rgba(45, 212, 191, 0.35);
 }
 
 .dooric__glow {
@@ -357,8 +414,8 @@
   inset: 0;
   background: radial-gradient(
     62% 72% at 50% 46%,
-    rgba(0, 210, 211, 0.95),
-    rgba(0, 210, 211, 0) 72%
+    rgba(45, 212, 191, 0.9),
+    rgba(45, 212, 191, 0) 72%
   );
   opacity: 0;
   transition: opacity 0.35s var(--den-ease-out);
@@ -378,8 +435,8 @@
     var(--den-accent-deep)
   );
   box-shadow:
-    inset 0 0 0 1.5px rgba(255, 255, 255, 0.3),
-    inset -6px 0 10px rgba(0, 0, 0, 0.25);
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.28),
+    inset -6px 0 10px rgba(0, 0, 0, 0.22);
   transform-origin: right center;
   transform: rotateY(0deg);
   transition: transform 0.42s var(--den-ease-out);

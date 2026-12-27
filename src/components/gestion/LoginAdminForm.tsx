@@ -470,36 +470,29 @@ export function LoginAdminForm() {
     .join(" ");
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#F7F9FA] text-[#121316] transition-colors dark:bg-[#0B0D10] dark:text-white">
+    <div className="flex min-h-dvh flex-col bg-[#FAFAFA] text-slate-900 transition-colors dark:bg-[#09090B] dark:text-zinc-100">
       <AdminLoginNavbar />
 
-      <main className="relative flex flex-1 items-center justify-center overflow-hidden px-4 py-10">
-        {/* Orbes calipso ambientales */}
-        {!reducido && (
-          <>
-            <motion.div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/3 left-1/4 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#00D2D3]/15 blur-3xl dark:bg-[#00D2D3]/10"
-              animate={{ x: [0, 24, 0], y: [0, -16, 0], scale: [1, 1.08, 1] }}
-              transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-            />
-            <motion.div
-              aria-hidden="true"
-              className="pointer-events-none absolute right-1/4 bottom-1/4 h-72 w-72 translate-x-1/2 translate-y-1/2 rounded-full bg-[#00D2D3]/15 blur-3xl dark:bg-[#00D2D3]/10"
-              animate={{ x: [0, -24, 0], y: [0, 18, 0], scale: [1, 1.1, 1] }}
-              transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
-            />
-          </>
-        )}
+      <main className="relative flex flex-1 items-center justify-center overflow-hidden px-4 py-12 sm:px-6 lg:py-16">
+        {/* Fondo arquitectónico sutil */}
+        <div
+          aria-hidden="true"
+          className="login-bg-grid pointer-events-none absolute inset-0"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_70%_55%_at_50%_-10%,rgba(13,148,136,0.08),transparent)] dark:bg-[radial-gradient(ellipse_70%_55%_at_50%_-10%,rgba(20,184,166,0.11),transparent)]"
+        />
 
-        <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-8 lg:grid-cols-12">
-          {/* Bloque único izquierdo en celestito: todo lo del panel */}
+        <div className="relative z-10 mx-auto grid w-full max-w-5xl items-center gap-12 lg:grid-cols-12 lg:gap-16">
+          {/* Columna editorial izquierda: sobria, sin caja chillona */}
           <motion.aside
-            initial={reducido ? false : { opacity: 0, x: -20 }}
+            initial={reducido ? false : { opacity: 0, x: -16 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="hidden flex-col gap-5 rounded-3xl border border-[#00D2D3]/35 bg-gradient-to-br from-[#ECFDFE] via-[#DDF9FA] to-[#CCF4F5] p-6 shadow-lg shadow-[#00D2D3]/10 lg:col-span-5 lg:flex dark:border-[#00D2D3]/25 dark:from-[#0D2124] dark:via-[#0F262A] dark:to-[#0A191C] dark:shadow-black/30"
+            className="hidden flex-col lg:col-span-5 lg:flex"
           >
+<<<<<<< HEAD
 <<<<<<< HEAD
             <div className="flex items-center justify-between border-b border-[#0891B2]/15 pb-4 dark:border-[#00D2D3]/20">
               <div>
@@ -561,49 +554,90 @@ export function LoginAdminForm() {
                   <span className="h-1.5 w-1.5 rounded-full bg-[#00D2D3]" />
                   <span className="font-mono text-[10px] font-bold tracking-wider text-[#00D2D3]">
                     BLOQUEO ANTI-CHOQUES
-                  </span>
-                </div>
-                <p className="mt-1 text-xs leading-relaxed font-medium text-neutral-200">
-                  Índice único activo en PostgreSQL para evitar citas repetidas y controlar bloques horarios.
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-white/80 bg-white/85 p-3.5 shadow-sm backdrop-blur-sm transition-transform duration-200 hover:-translate-y-0.5 dark:border-white/10 dark:bg-[#121316]/75">
-                <div className="flex items-start gap-3">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#00D2D3]/20 text-[#0891B2] dark:text-[#00D2D3]">
-                    <BellRing className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <strong className="block text-xs font-bold text-[#121316] dark:text-white">
-                      WhatsApp 24 h y 2 h + Correos
-                    </strong>
-                    <span className="mt-0.5 block text-[11px] leading-relaxed text-neutral-600 dark:text-neutral-300">
-                      Recordatorios automáticos y trazabilidad de avisos para reducir inasistencias.
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-white/80 bg-white/85 p-3.5 shadow-sm backdrop-blur-sm transition-transform duration-200 hover:-translate-y-0.5 dark:border-white/10 dark:bg-[#121316]/75">
-                <div className="flex items-start gap-3">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#121316] text-[#00D2D3]">
-                    <ShieldCheck className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <strong className="block text-xs font-bold text-[#121316] dark:text-white">
-                      Sesión protegida y control de estado
-                    </strong>
-                    <span className="mt-0.5 block text-[11px] leading-relaxed text-neutral-600 dark:text-neutral-300">
-                      Acceso validado con Supabase Auth para administrar servicios, horarios y estados.
-                    </span>
-                  </div>
-                </div>
-              </div>
+=======
+            <div className="mb-3 inline-flex w-fit items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-semibold tracking-wide text-slate-600 shadow-xs dark:border-white/[0.08] dark:bg-zinc-900 dark:text-zinc-400">
+              <span className="h-1.5 w-1.5 rounded-full bg-teal-600 dark:bg-teal-400" />
+              Panel administrativo
             </div>
+
+            <h2 className="text-[28px] leading-[1.18] font-bold tracking-[-0.025em] text-slate-900 dark:text-zinc-50">
+              Tu agenda bajo control, en tiempo real.
+            </h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-slate-600 dark:text-zinc-400">
+              Centraliza confirmaciones, bloqueos horarios y recordatorios desde
+              un solo lugar.
+            </p>
+
+            <ul className="mt-8 divide-y divide-slate-200/80 border-y border-slate-200/80 dark:divide-white/[0.07] dark:border-white/[0.07]">
+              <li className="flex items-start gap-3.5 py-4">
+                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-xs dark:border-white/[0.08] dark:bg-zinc-900 dark:text-teal-400">
+                  <Radio className="h-4 w-4" />
+                </span>
+                <div>
+                  <strong className="block text-sm font-semibold text-slate-900 dark:text-zinc-100">
+                    Agenda en tiempo real
+                  </strong>
+                  <span className="mt-0.5 block text-[13px] leading-relaxed text-slate-500 dark:text-zinc-400">
+                    Confirma, reagenda o cancela citas al instante con
+                    sincronización automática.
+>>>>>>> Joser/19-12-2026/Login-diseño-y-conecciones
+                  </span>
+                </div>
+              </li>
+
+              <li className="flex items-start gap-3.5 py-4">
+                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-xs dark:border-white/[0.08] dark:bg-zinc-900 dark:text-teal-400">
+                  <CalendarClock className="h-4 w-4" />
+                </span>
+                <div>
+                  <strong className="block text-sm font-semibold text-slate-900 dark:text-zinc-100">
+                    Protección anti-choques
+                  </strong>
+                  <span className="mt-0.5 block text-[13px] leading-relaxed text-slate-500 dark:text-zinc-400">
+                    Restricción única en PostgreSQL para impedir reservas
+                    duplicadas en un mismo bloque.
+                  </span>
+                </div>
+              </li>
+
+              <li className="flex items-start gap-3.5 py-4">
+                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-xs dark:border-white/[0.08] dark:bg-zinc-900 dark:text-teal-400">
+                  <BellRing className="h-4 w-4" />
+                </span>
+                <div>
+                  <strong className="block text-sm font-semibold text-slate-900 dark:text-zinc-100">
+                    Recordatorios automáticos
+                  </strong>
+                  <span className="mt-0.5 block text-[13px] leading-relaxed text-slate-500 dark:text-zinc-400">
+                    Avisos por WhatsApp (24 h y 2 h) y correo con trazabilidad
+                    de entrega.
+                  </span>
+                </div>
+              </li>
+
+              <li className="flex items-start gap-3.5 py-4">
+                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-xs dark:border-white/[0.08] dark:bg-zinc-900 dark:text-teal-400">
+                  <ShieldCheck className="h-4 w-4" />
+                </span>
+                <div>
+                  <strong className="block text-sm font-semibold text-slate-900 dark:text-zinc-100">
+                    Acceso seguro
+                  </strong>
+                  <span className="mt-0.5 block text-[13px] leading-relaxed text-slate-500 dark:text-zinc-400">
+                    Autenticación gestionada con Supabase Auth y políticas por
+                    rol.
+                  </span>
+                </div>
+              </li>
+            </ul>
+
+            <p className="mt-5 font-mono text-[11px] tracking-wide text-slate-400 dark:text-zinc-500">
+              Supabase Auth · RLS activo · PostgreSQL
+            </p>
           </motion.aside>
 
           {/* Derecha: mascota reloj + tarjeta de login estilo den-login */}
-          <div className="mx-auto w-full max-w-md lg:col-span-7">
+          <div className="mx-auto w-full max-w-[420px] lg:col-span-7 lg:ml-auto">
             <div className="den-auth">
               <RelojMascota
                 stageRef={stageRef}
@@ -614,10 +648,10 @@ export function LoginAdminForm() {
 
               <motion.div
                 ref={cardRef}
-                initial={reducido ? false : { opacity: 0, y: 22, scale: 0.985 }}
+                initial={reducido ? false : { opacity: 0, y: 20, scale: 0.99 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                className="den-card rounded-3xl border border-black/10 bg-white px-7 pt-14 pb-8 shadow-2xl shadow-black/10 sm:px-9 dark:border-white/10 dark:bg-[#16191F] dark:shadow-black/50"
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="den-card rounded-2xl border border-slate-200/90 bg-white px-7 pt-14 pb-8 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_20px_50px_-24px_rgba(15,23,42,0.14)] sm:px-9 dark:border-white/[0.08] dark:bg-[#111113] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)_inset,0_24px_60px_-24px_rgba(0,0,0,0.85)]"
               >
                 <span className="den-card__sheen" aria-hidden="true" />
 
@@ -631,16 +665,16 @@ export function LoginAdminForm() {
                       transition={{ duration: 0.25 }}
                       className="relative z-10 py-6 text-center"
                     >
-                      <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#00D2D3]/15 text-[#0891B2] dark:text-[#00D2D3]">
-                        <CheckCircle2 className="h-7 w-7" />
+                      <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-teal-200 bg-teal-50 text-teal-700 dark:border-teal-500/25 dark:bg-teal-500/10 dark:text-teal-400">
+                        <CheckCircle2 className="h-6 w-6" />
                       </div>
-                      <h1 className="text-2xl font-black tracking-tight text-[#121316] sm:text-3xl dark:text-white">
+                      <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
                         Hola, bienvenido, {nombreBienvenida}
                       </h1>
-                      <p className="mt-2.5 text-sm text-neutral-500 dark:text-neutral-400">
+                      <p className="mt-2 text-sm text-slate-500 dark:text-zinc-400">
                         Redirigiendo al panel de administración...
                       </p>
-                      <div className="mt-6 flex items-center justify-center gap-2 text-xs font-semibold text-[#0891B2] dark:text-[#00D2D3]">
+                      <div className="mt-6 flex items-center justify-center gap-2 text-xs font-medium text-teal-700 dark:text-teal-400">
                         <Loader2 className="h-4 w-4 animate-spin" />
                         <span>Preparando tu espacio de trabajo</span>
                       </div>
@@ -655,11 +689,11 @@ export function LoginAdminForm() {
                       className="relative z-10"
                     >
                       <div className="mb-6 text-center">
-                        <h1 className="text-2xl font-black tracking-tight text-[#121316] sm:text-3xl dark:text-white">
+                        <h1 className="text-[26px] font-bold tracking-[-0.02em] text-slate-900 dark:text-zinc-50">
                           Iniciar sesión
                         </h1>
-                        <p className="mt-1.5 text-sm text-neutral-500 dark:text-neutral-400">
-                          Tu reloj cuida tu agenda mientras ingresas.
+                        <p className="mt-1.5 text-sm text-slate-500 dark:text-zinc-400">
+                          Ingresa con tu cuenta de administrador.
                         </p>
                       </div>
 
@@ -683,7 +717,7 @@ export function LoginAdminForm() {
                               initial={reducido ? false : { opacity: 0, y: -6 }}
                               animate={{ opacity: 1, y: 0 }}
                               exit={{ opacity: 0, y: -6 }}
-                              className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+                              className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-[13px] font-medium text-red-700 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-300"
                             >
                               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                               <span>{errorGeneral}</span>
@@ -699,7 +733,7 @@ export function LoginAdminForm() {
                           >
                             <Mail
                               aria-hidden="true"
-                              className="pointer-events-none absolute top-1/2 left-3.5 z-10 h-4 w-4 -translate-y-1/2 text-neutral-400"
+                              className="pointer-events-none absolute top-1/2 left-3.5 z-10 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-zinc-500"
                             />
                             <input
                               ref={correoRef}
@@ -737,7 +771,7 @@ export function LoginAdminForm() {
                           {errores.correo && (
                             <p
                               id="error-correo"
-                              className="mt-1.5 text-xs font-semibold text-red-600"
+                              className="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400"
                             >
                               {errores.correo}
                             </p>
@@ -752,7 +786,7 @@ export function LoginAdminForm() {
                           >
                             <Lock
                               aria-hidden="true"
-                              className="pointer-events-none absolute top-1/2 left-3.5 z-10 h-4 w-4 -translate-y-1/2 text-neutral-400"
+                              className="pointer-events-none absolute top-1/2 left-3.5 z-10 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-zinc-500"
                             />
                             <input
                               ref={claveRef}
@@ -797,7 +831,7 @@ export function LoginAdminForm() {
                                   ? "Ocultar contraseña"
                                   : "Ver contraseña"
                               }
-                              className="absolute top-1/2 right-2.5 z-10 -translate-y-1/2 rounded-lg p-1.5 text-neutral-500 transition-colors hover:bg-black/5 hover:text-[#121316] dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-white"
+                              className="absolute top-1/2 right-2.5 z-10 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-slate-900 dark:text-zinc-500 dark:hover:bg-white/10 dark:hover:text-zinc-100"
                             >
                               {mostrarClave ? (
                                 <EyeOff className="h-4 w-4" />
@@ -808,14 +842,14 @@ export function LoginAdminForm() {
                           </div>
 
                           {mayusculasActivas && (
-                            <p className="mt-1.5 font-mono text-xs font-medium text-amber-600">
+                            <p className="mt-1.5 font-mono text-xs font-medium text-amber-700 dark:text-amber-400">
                               Bloq Mayús activado
                             </p>
                           )}
                           {errores.clave && (
                             <p
                               id="error-clave"
-                              className="mt-1.5 text-xs font-semibold text-red-600"
+                              className="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400"
                             >
                               {errores.clave}
                             </p>
@@ -913,7 +947,7 @@ export function LoginAdminForm() {
                           <button
                             type="button"
                             onClick={() => cambiarModo("recuperar")}
-                            className="text-sm font-semibold text-neutral-500 transition-colors hover:text-[#121316] hover:underline dark:text-neutral-400 dark:hover:text-[#00D2D3]"
+                            className="text-[13px] font-medium text-slate-500 transition-colors hover:text-slate-900 hover:underline dark:text-zinc-400 dark:hover:text-teal-400"
                           >
                             ¿Olvidaste tu contraseña?
                           </button>
@@ -930,10 +964,10 @@ export function LoginAdminForm() {
                       className="relative z-10"
                     >
                       <div className="mb-6 text-center">
-                        <h1 className="text-2xl font-black tracking-tight text-[#121316] sm:text-3xl dark:text-white">
+                        <h1 className="text-[24px] font-bold tracking-[-0.02em] text-slate-900 dark:text-zinc-50">
                           Recuperar contraseña
                         </h1>
-                        <p className="mt-1.5 text-sm text-neutral-500 dark:text-neutral-400">
+                        <p className="mt-1.5 text-sm text-slate-500 dark:text-zinc-400">
                           Ingresa tu correo y te enviaremos un enlace para
                           restablecerla.
                         </p>
@@ -958,7 +992,7 @@ export function LoginAdminForm() {
                               initial={reducido ? false : { opacity: 0, y: -6 }}
                               animate={{ opacity: 1, y: 0 }}
                               exit={{ opacity: 0, y: -6 }}
-                              className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+                              className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-[13px] font-medium text-red-700 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-300"
                             >
                               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                               <span>{errorGeneral}</span>
@@ -971,9 +1005,9 @@ export function LoginAdminForm() {
                               initial={reducido ? false : { opacity: 0, y: -6 }}
                               animate={{ opacity: 1, y: 0 }}
                               exit={{ opacity: 0, y: -6 }}
-                              className="flex items-start gap-2.5 rounded-xl border border-[#00D2D3]/40 bg-[#00D2D3]/10 px-4 py-3 text-sm font-medium text-[#121316]"
+                              className="flex items-start gap-2.5 rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-3 text-[13px] font-medium text-teal-900 dark:border-teal-500/25 dark:bg-teal-500/10 dark:text-teal-200"
                             >
-                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0891B2]" />
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" />
                               <span>{mensajeExito}</span>
                             </motion.div>
                           )}
@@ -987,7 +1021,7 @@ export function LoginAdminForm() {
                           >
                             <Mail
                               aria-hidden="true"
-                              className="pointer-events-none absolute top-1/2 left-3.5 z-10 h-4 w-4 -translate-y-1/2 text-neutral-400"
+                              className="pointer-events-none absolute top-1/2 left-3.5 z-10 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-zinc-500"
                             />
                             <input
                               ref={correoRef}
@@ -1020,7 +1054,7 @@ export function LoginAdminForm() {
                             </label>
                           </div>
                           {errores.correo && (
-                            <p className="mt-1.5 text-xs font-semibold text-red-600">
+                            <p className="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">
                               {errores.correo}
                             </p>
                           )}
@@ -1033,9 +1067,9 @@ export function LoginAdminForm() {
                             reducido || cargando ? undefined : { scale: 1.01 }
                           }
                           whileTap={
-                            reducido || cargando ? undefined : { scale: 0.96 }
+                            reducido || cargando ? undefined : { scale: 0.98 }
                           }
-                          className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#121316] px-6 py-3 text-sm font-bold text-[#00D2D3] shadow-lg transition-colors hover:bg-[#00D2D3] hover:text-[#121316] disabled:cursor-not-allowed disabled:opacity-60"
+                          className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl border border-slate-900 bg-slate-900 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/15 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
                         >
                           {cargando ? (
                             <>
@@ -1054,7 +1088,7 @@ export function LoginAdminForm() {
                           <button
                             type="button"
                             onClick={() => cambiarModo("login")}
-                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-neutral-500 transition-colors hover:text-[#121316] dark:text-neutral-400 dark:hover:text-[#00D2D3]"
+                            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-500 transition-colors hover:text-slate-900 dark:text-zinc-400 dark:hover:text-teal-400"
                           >
                             <ArrowLeft className="h-3.5 w-3.5" />
                             Volver a iniciar sesión

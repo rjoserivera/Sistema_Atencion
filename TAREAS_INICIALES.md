@@ -5,8 +5,8 @@ Guía paso a paso para arrancar el desarrollo del **Sistema de Agendamiento de C
 > 📌 **Referencia rápida:** Este listado aterriza en código lo definido en el [README](README.md), [02 · Requisitos](docs/02-requisitos.md), [05 · Modelo de datos](docs/05-modelo-datos.md), [06 · Arquitectura](docs/06-arquitectura.md) y [08 · Plan de trabajo](docs/08-plan-de-trabajo.md).
 >
 > 📊 **Estado actualizado al 26/12/2026 (rama `Release/26-12-2026`):**
-> - **Completado:** Nivel 1 (excepto `1.5`), Nivel 2 completo, Nivel 3 (Segmentos A, B, C y portada `3.D2`), Nivel 4 completo y Nivel 5 completo.
-> - **Pendiente:** `1.5` (Vercel), `3.D1` / `3.D3` / `3.D4` (UI compartida y plantilla de correo), Nivel 6 completo (Realtime, Resend/Brevo, Twilio, cron `/api/recordatorios` y estados reales) y Nivel 7 completo (pruebas integrales y producción).
+> - **Completado:** Nivel 1 (excepto `1.5`), Nivel 2 completo, Nivel 3 completo (Segmentos A, B, C y D), Nivel 4 completo, Nivel 5 completo y `6.2` (envío de correo con Resend).
+> - **Pendiente:** `1.5` (Vercel), Nivel 6 (`6.1` Realtime, `6.3` Twilio, `6.4` cron `/api/recordatorios` y `6.5` estados reales en panel) y Nivel 7 completo (pruebas integrales y producción).
 > - **Extra ya integrado fuera de la lista original:** `GET /api/resumen-publico` conectado a la portada (`src/lib/resumen-publico.ts`), página `404` / error interactiva (`Sleuth404`) y migración `20261219000001_ajustes_schema.sql`.
 
 ---
@@ -92,10 +92,10 @@ Con el Nivel 1 y el Nivel 2 listos, cada integrante toma **un segmento propio** 
 * **Rutas propias:** `src/app/page.tsx`
 * **Componentes propios:** `src/components/ui/` y `src/components/notificaciones/`
 * **Tareas:**
-  - [ ] **3.D1** Crear los componentes reutilizables en `src/components/ui/`: `Button`, `Input`, `Card`, `Badge` y `Alert` con estilos consistentes en Tailwind. *(Pendiente: no existe `src/components/ui/` todavía).*
+  - [x] ✅ **3.D1** Crear los componentes reutilizables en `src/components/ui/`: `Button`, `Input`, `Card`, `Badge` y `Alert` con estilos consistentes en Tailwind.
   - [x] ✅ **3.D2** Diseñar la portada principal (`src/app/page.tsx`) con información del servicio y accesos claros a **Reservar cita** (`/reservar`) y **Panel administrador** (`/admin/login`). *(Además conectada en vivo con `/api/resumen-publico`).*
-  - [ ] **3.D3** Diseñar la plantilla visual del correo de confirmación (HTML limpio para Resend/Brevo) en `src/components/notificaciones/` con datos *mock*. *(Pendiente: no existe `src/components/notificaciones/` todavía).*
-  - [ ] **3.D4** Definir la paleta de colores/tipografía base y documentar brevemente los componentes `ui/` para que A, B y C los reutilicen al integrar. *(Parcial: paleta base en `src/app/globals.css`, pendiente documentación de `ui/`).*
+  - [x] ✅ **3.D3** Diseñar la plantilla visual del correo de confirmación (HTML limpio para Resend/Brevo) en `src/components/notificaciones/` con datos *mock*.
+  - [x] ✅ **3.D4** Definir la paleta de colores/tipografía base y documentar brevemente los componentes `ui/` para que A, B y C los reutilicen al integrar. *(Ver `src/app/globals.css` y `docs/desarrollo/sistema-ui.md`).*
 
 ---
 
@@ -141,9 +141,9 @@ Integrar servicios de terceros, manejo de fallos y procesos automáticos en segu
 
 - [ ] **6.1 Panel en tiempo real con Supabase Realtime (`RF07`)** *(Asignado a: Freddy)*
   - Suscribir el panel administrativo a cambios (`INSERT` / `UPDATE`) en la tabla `citas` (y `notificaciones`) para que la agenda se actualice sin recargar la página.
-- [ ] **6.2 Envío de correo de confirmación (`RF04`)** *(Asignado a: José Rivera)*
-  - Integrar **Resend** (o **Brevo**) en `src/lib/` para enviar el correo al confirmar una cita, incluyendo el enlace con `token_gestion`.
-  - Manejar errores sin romper la reserva (`RNF08`) y registrar el resultado en `notificaciones`.
+- [x] ✅ **6.2 Envío de correo de confirmación (`RF04`)** *(Asignado a: José Rivera)*
+  - Integrado **Resend** (API REST vía `fetch`, sin dependencias extra) en `src/lib/notificaciones/correo.ts` y conectado a `POST /api/citas` con el enlace `/cita/<token_gestion>`.
+  - Maneja errores sin romper la reserva (`RNF08`) y registra el resultado en `notificaciones` (`enviado`, `fallido` o `pendiente` si faltan `RESEND_API_KEY` / `EMAIL_FROM`).
 - [ ] **6.3 Integración de WhatsApp con Twilio (`RF05`)** *(Asignado a: Christian Machuca)*
   - Configurar cliente de Twilio en `src/lib/` y probar plantillas aprobadas en entorno sandbox/pruebas.
 - [ ] **6.4 Endpoint y tarea programada de recordatorios (`/api/recordatorios`)** *(Asignado a: Matías Zurita)*

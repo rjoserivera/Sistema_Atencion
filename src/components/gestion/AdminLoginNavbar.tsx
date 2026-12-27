@@ -4,13 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { CalendarCheck2, Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const NAV_LINKS = [
   { label: "Inicio", href: "/" },
-  { label: "Reservar", href: "/reservar" },
-  { label: "Sistema", href: "/#sistema" },
-  { label: "Iniciar sesión", href: "/admin/login" },
+  { label: "Reservar hora", href: "/reservar" },
 ];
 
 export function AdminLoginNavbar() {
@@ -46,12 +45,10 @@ export function AdminLoginNavbar() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
         <Link
           href="/"
-          className="inline-flex items-center gap-2.5 text-[15px] font-bold tracking-tight text-slate-900 dark:text-zinc-100"
+          aria-label="Centro Ser - Inicio"
+          className="inline-flex items-center"
         >
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-slate-900 text-white shadow-sm dark:bg-zinc-100 dark:text-zinc-950">
-            <CalendarCheck2 className="h-4 w-4" />
-          </span>
-          <span>AgendaSimple</span>
+          <BrandLogo height={30} />
         </Link>
 
         {/* Enlaces simples y directos en escritorio */}

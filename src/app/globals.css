@@ -7,7 +7,23 @@
 }
 
 :root {
+  /* Marca Centro Ser (portada y acentos principales) */
   --calipso: #00d2d3;
   --calipso-dark: #0891b2;
   --charcoal: #121316;
+
+  /* Superficies neutras (login y componentes ui/) */
+  --surface-page: #fafafa;
+  --surface-card: #ffffff;
+  --surface-border: #e2e8f0;
+  --text-primary: #121316;
+  --text-secondary: #64748b;
+}
+
+.dark {
+  --surface-page: #09090b;
+  --surface-card: #111113;
+  --surface-border: rgba(255, 255, 255, 0.08);
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
 }

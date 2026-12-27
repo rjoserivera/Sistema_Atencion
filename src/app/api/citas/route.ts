@@ -17,10 +17,13 @@ import {
   aHora,
   aInstanteUTC,
   aMinutos,
+  conMayusculaInicial,
   diaSemana,
   esFechaValidaISO,
   esHoraValida,
+  fechaLarga,
 } from '@/lib/fechas';
+import { enviarCorreoConfirmacion } from '@/lib/notificaciones/correo';
 import {
   normalizarTelefonoInternacional,
   validarCorreoCliente,
@@ -250,6 +253,38 @@ export async function POST(req: NextRequest) {
       throw errCita;
     }
 
+    const horaFin = aHora(minutosHora + duracion);
+
+    // 7. Enviar correo de confirmación (RF04) y registrar en notificaciones sin romper la reserva (RNF08)
+    const origin = req.nextUrl?.origin || 'http://localhost:3000';
+    const urlGestion = `${origin}/cita/${cita.token_gestion}`;
+    const resultadoCorreo = await enviarCorreoConfirmacion({
+      para: correo,
+      nombreCliente: nombre,
+      fechaLegible: conMayusculaInicial(fechaLarga(fecha)),
+      horaInicio: hora,
+      horaFin,
+      urlGestion,
+    });
+
+    const { error: errNotificacion } = await supabase
+      .from('notificaciones')
+      .upsert(
+        {
+          cita_id: cita.id,
+          tipo: 'confirmacion',
+          canal: 'correo',
+          estado: resultadoCorreo.estado,
+          detalle_error: resultadoCorreo.detalleError,
+          enviada_en: resultadoCorreo.enviadaEn,
+        },
+        { onConflict: 'cita_id,tipo,canal' },
+      );
+
+    if (errNotificacion) {
+      console.error('[POST /api/citas] Error registrando notificación:', errNotificacion);
+    }
+
     return NextResponse.json(
       {
         cita: {
@@ -257,11 +292,16 @@ export async function POST(req: NextRequest) {
           inicio: cita.inicio,
           fin: cita.fin,
           horaInicio: hora,
-          horaFin: aHora(minutosHora + duracion),
+          horaFin,
           token_gestion: cita.token_gestion,
           fecha,
         },
         cliente: { id: clienteId },
+        notificacion: {
+          canal: 'correo',
+          tipo: 'confirmacion',
+          estado: resultadoCorreo.estado,
+        },
       },
       { status: 201 },
     );

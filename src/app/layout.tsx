@@ -16,7 +16,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AgendaSimple · Sistema de Agendamiento de Citas",
+  title: "Centro Ser · Sistema de Agendamiento de Citas",
   description:
     "Reserva tu hora en línea sin choques de horario, con confirmación por correo, recordatorios por WhatsApp y panel en tiempo real.",
 };
@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col bg-white text-[#121316] selection:bg-[#00D2D3] selection:text-[#121316]"
+        className="min-h-full flex flex-col bg-white text-[#121316] transition-colors selection:bg-[#00D2D3] selection:text-[#121316] dark:bg-[#09090B] dark:text-zinc-100"
       >
         <LenisProvider>{children}</LenisProvider>
       </body>

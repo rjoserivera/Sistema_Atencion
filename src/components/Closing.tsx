@@ -7,7 +7,7 @@ import { RUTA_ADMIN, RUTA_AGENDAR } from "@/lib/datos";
 
 export default function Closing() {
   return (
-    <section className="bg-white py-16 md:py-24">
+    <section className="bg-white py-16 transition-colors md:py-24 dark:bg-[#09090B]">
       <div className="mx-auto max-w-7xl px-6">
         <motion.div
           initial={{ opacity: 0, y: 28, scale: 0.98 }}
@@ -18,11 +18,11 @@ export default function Closing() {
         >
           <div className="space-y-5 lg:col-span-7">
             <h2 className="text-3xl font-black tracking-tight sm:text-5xl">
-              Empieza a ordenar tu agenda hoy.
+              Agenda tu próxima consulta en Centro Ser.
             </h2>
             <p className="max-w-xl text-base font-medium text-[#121316]/85">
-              Centraliza las reservas en línea, evita errores manuales y mantén a cada cliente
-              informado desde la confirmación hasta dos horas antes de su atención.
+              Elige el día y horario que más te acomode. Te acompañamos desde la confirmación
+              hasta el recordatorio previo a tu atención médica.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }}>
@@ -45,9 +45,9 @@ export default function Closing() {
 
           <dl className="grid gap-3 lg:col-span-5">
             <div className="rounded-2xl bg-[#121316]/10 p-4">
-              <dt className="font-mono text-xs font-bold uppercase">Doble reserva</dt>
+              <dt className="font-mono text-xs font-bold uppercase">Sin choques</dt>
               <dd className="mt-1 text-sm font-bold">
-                Imposible por restricción única en PostgreSQL
+                Cada bloque se reserva para una sola persona
               </dd>
             </div>
             <div className="rounded-2xl bg-[#121316]/10 p-4">
@@ -57,9 +57,9 @@ export default function Closing() {
               </dd>
             </div>
             <div className="rounded-2xl bg-[#121316]/10 p-4">
-              <dt className="font-mono text-xs font-bold uppercase">Seguridad</dt>
+              <dt className="font-mono text-xs font-bold uppercase">Privacidad</dt>
               <dd className="mt-1 text-sm font-bold">
-                Acceso admin con Supabase Auth y RLS por tabla
+                Acceso protegido y resguardo de datos personales
               </dd>
             </div>
           </dl>

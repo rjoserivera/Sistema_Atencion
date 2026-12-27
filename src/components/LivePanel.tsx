@@ -128,25 +128,25 @@ export default function LivePanel() {
             DISPONIBILIDAD EN VIVO
           </span>
           <h2 className="text-3xl font-black tracking-tight text-white sm:text-5xl">
-            Horarios reales conectados a Supabase.
+            Horarios disponibles en tiempo real.
           </h2>
-          <p className="text-base text-neutral-300">
-            Consulta los bloques configurados de atención y el conteo actualizado de horas
-            disponibles y reservadas, resguardando siempre la privacidad de cada cliente.
+          <p className="text-base leading-relaxed text-neutral-300">
+            Revisa al instante qué horas quedan libres para hoy o el próximo día hábil,
+            cuidando siempre la privacidad de cada reserva.
           </p>
 
           <ul className="space-y-2.5 text-sm text-neutral-300">
-            <li className="flex items-center gap-2">
+            <li className="flex items-center gap-2.5">
               <span className="h-1.5 w-1.5 rounded-full bg-[#00D2D3]" />
-              Horarios y feriados leídos directamente desde PostgreSQL
+              Días festivos y cierres especiales ya descontados
             </li>
-            <li className="flex items-center gap-2">
+            <li className="flex items-center gap-2.5">
               <span className="h-1.5 w-1.5 rounded-full bg-[#00D2D3]" />
-              Conteos agregados sin exponer nombres, teléfonos ni correos (RNF03)
+              Solo mostramos horas libres y ocupadas, nunca datos personales
             </li>
-            <li className="flex items-center gap-2">
+            <li className="flex items-center gap-2.5">
               <span className="h-1.5 w-1.5 rounded-full bg-[#00D2D3]" />
-              Salto automático al próximo día hábil si hoy está cerrado o bloqueado
+              Salto automático al próximo día hábil si hoy está cerrado
             </li>
           </ul>
 
@@ -185,7 +185,7 @@ export default function LivePanel() {
               <strong className="block text-base font-bold text-white">
                 {datos
                   ? `Agenda · ${datos.fechaEtiqueta}`
-                  : "Consultando agenda en Supabase..."}
+                  : "Consultando disponibilidad..."}
               </strong>
               <span className="text-xs text-neutral-400">
                 {datos?.horario
@@ -312,7 +312,7 @@ export default function LivePanel() {
               <div className="max-h-[290px] space-y-2 overflow-y-auto pr-1">
                 {cargando && !datos ? (
                   <p className="py-8 text-center text-sm text-neutral-400">
-                    Cargando bloques horarios desde Supabase...
+                    Cargando bloques horarios...
                   </p>
                 ) : bloquesVisibles.length === 0 ? (
                   <p className="py-8 text-center text-sm text-neutral-400">

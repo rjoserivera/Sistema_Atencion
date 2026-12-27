@@ -2,6 +2,7 @@
 
 import type React from "react";
 import { useRef, useState } from "react";
+import Link from "next/link";
 import {
   motion,
   useMotionValue,
@@ -9,64 +10,70 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { BellRing, Link2, Radio, ShieldAlert } from "lucide-react";
+import {
+  ArrowRight,
+  BellRing,
+  CalendarCheck2,
+  CheckCircle2,
+  Clock,
+  Link2,
+  Radio,
+  ShieldCheck,
+} from "lucide-react";
+import { RUTA_AGENDAR } from "@/lib/datos";
 
-type BentoItem = {
+type BenefitItem = {
   id: string;
-  icon: typeof ShieldAlert;
+  icon: typeof ShieldCheck;
   title: string;
   subtitle: string;
   description: string;
   accent: string;
 };
 
-const FEATURES: BentoItem[] = [
+const BENEFITS: BenefitItem[] = [
   {
-    id: "concurrencia",
-    icon: ShieldAlert,
-    title: "Cero",
-    subtitle: "Dobles reservas",
-    description: "Índice único citas_inicio_activa en PostgreSQL.",
+    id: "disponibilidad",
+    icon: ShieldCheck,
+    title: "Puntual",
+    subtitle: "Sin horas duplicadas",
+    description: "Cada bloque médico queda reservado exclusivamente para un paciente.",
     accent: "#00D2D3",
   },
   {
-    id: "whatsapp",
+    id: "recordatorios",
     icon: BellRing,
     title: "24h / 2h",
-    subtitle: "WhatsApp automático",
-    description: "Confirmación por correo y avisos sin duplicados.",
+    subtitle: "Recordatorios automáticos",
+    description: "Confirmación por correo y avisos por WhatsApp antes de tu consulta.",
     accent: "#38BDF8",
   },
   {
     id: "enlace",
     icon: Link2,
-    title: "1 clic",
-    subtitle: "Reagenda o cancela",
-    description: "Enlace personal con token sin crear cuenta.",
+    title: "1 enlace",
+    subtitle: "Sin crear cuenta",
+    description: "Reagenda o cancela tu hora desde tu correo o WhatsApp en segundos.",
     accent: "#2DD4BF",
   },
   {
-    id: "realtime",
+    id: "envivo",
     icon: Radio,
     title: "En vivo",
-    subtitle: "Agenda actualizada",
-    description: "El panel se actualiza al instante sin recargar.",
+    subtitle: "Disponibilidad real",
+    description: "Los bloques liberados vuelven a mostrarse disponibles al momento.",
     accent: "#00D2D3",
   },
 ];
 
-function TiltCard({ item, index }: { item: BentoItem; index: number }) {
+function BenefitCard({ item, index }: { item: BenefitItem; index: number }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [hovered, setHovered] = useState(false);
-
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-
-  const mouseXSpring = useSpring(x, { stiffness: 300, damping: 30 });
-  const mouseYSpring = useSpring(y, { stiffness: 300, damping: 30 });
-
-  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["8deg", "-8deg"]);
-  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-8deg", "8deg"]);
+  const springX = useSpring(x, { stiffness: 260, damping: 28 });
+  const springY = useSpring(y, { stiffness: 260, damping: 28 });
+  const rotateX = useTransform(springY, [-0.5, 0.5], ["6deg", "-6deg"]);
+  const rotateY = useTransform(springX, [-0.5, 0.5], ["-6deg", "6deg"]);
 
   function onMove(e: React.MouseEvent<HTMLDivElement>) {
     if (!ref.current) return;
@@ -78,7 +85,6 @@ function TiltCard({ item, index }: { item: BentoItem; index: number }) {
   function onLeave() {
     x.set(0);
     y.set(0);
-    setHovered(false);
   }
 
   const Icon = item.icon;
@@ -86,43 +92,20 @@ function TiltCard({ item, index }: { item: BentoItem; index: number }) {
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 36 }}
+      initial={{ opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.5, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.45, delay: index * 0.07, ease: [0.22, 1, 0.36, 1] }}
       onMouseMove={onMove}
-      onMouseEnter={() => setHovered(true)}
       onMouseLeave={onLeave}
       style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
       className="group relative"
     >
-      <div
-        className="absolute -inset-[1px] rounded-2xl opacity-0 blur-md transition-opacity duration-500 group-hover:opacity-100"
-        style={{
-          background: `linear-gradient(135deg, ${item.accent}55, transparent, ${item.accent}55)`,
-        }}
-      />
-
-      <div className="relative h-full overflow-hidden rounded-2xl border border-white/10 bg-[#1A1C20] p-6">
-        <motion.div
-          className="pointer-events-none absolute inset-0"
-          initial={false}
-          animate={
-            hovered
-              ? {
-                  opacity: 1,
-                  background:
-                    "linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.08) 50%, transparent 80%)",
-                }
-              : { opacity: 0 }
-          }
-          transition={{ duration: 0.3 }}
-        />
-
-        <div className="relative z-10 flex h-full flex-col justify-between gap-4">
+      <div className="relative h-full overflow-hidden rounded-2xl border border-white/[0.08] bg-[#181A1F] p-6 transition-colors hover:border-[#00D2D3]/40">
+        <div className="relative z-10 flex h-full flex-col justify-between gap-5">
           <span
-            className="grid h-10 w-10 place-items-center rounded-xl"
-            style={{ backgroundColor: `${item.accent}20`, color: item.accent }}
+            className="grid h-10 w-10 place-items-center rounded-xl border border-white/10"
+            style={{ backgroundColor: `${item.accent}18`, color: item.accent }}
           >
             <Icon className="h-5 w-5" />
           </span>
@@ -135,7 +118,9 @@ function TiltCard({ item, index }: { item: BentoItem; index: number }) {
               {item.title}
             </p>
             <h3 className="mt-1 text-base font-bold text-white">{item.subtitle}</h3>
-            <p className="mt-2 text-sm text-neutral-400">{item.description}</p>
+            <p className="mt-2 text-sm leading-relaxed text-neutral-400">
+              {item.description}
+            </p>
           </div>
         </div>
       </div>
@@ -145,152 +130,170 @@ function TiltCard({ item, index }: { item: BentoItem; index: number }) {
 
 export default function Problems() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [choqueProbado, setChoqueProbado] = useState(false);
-  const [citaCancelada, setCitaCancelada] = useState(false);
+  const [estadoDemo, setEstadoDemo] = useState<"confirmada" | "cancelada">("confirmada");
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start end", "end start"],
   });
-  const leftX = useSpring(useTransform(scrollYProgress, [0, 0.5], [-30, 0]), {
+  const leftX = useSpring(useTransform(scrollYProgress, [0, 0.5], [-20, 0]), {
     stiffness: 120,
     damping: 24,
   });
-  const rightX = useSpring(useTransform(scrollYProgress, [0, 0.5], [30, 0]), {
+  const rightX = useSpring(useTransform(scrollYProgress, [0, 0.5], [20, 0]), {
     stiffness: 120,
     damping: 24,
   });
+
+  const cancelada = estadoDemo === "cancelada";
 
   return (
     <section
       id="sistema"
       ref={sectionRef}
-      className="overflow-hidden bg-[#121316] py-20 text-white md:py-28"
+      className="relative overflow-hidden bg-[#121316] py-20 text-white md:py-28"
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#00D2D3]/40 to-transparent"
+      />
+
       <div className="mx-auto max-w-7xl px-6">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.45 }}
           className="mb-12 max-w-2xl"
         >
           <span className="font-mono text-xs font-bold tracking-widest text-[#00D2D3]">
-            QUÉ RESUELVE
+            ATENCIÓN A PACIENTES
           </span>
           <h2 className="mt-3 text-3xl font-black tracking-tight text-white sm:text-5xl">
-            Lo que deja de pasar en tu agenda.
+            Un centro médico pensado para tu tranquilidad.
           </h2>
+          <p className="mt-4 text-base leading-relaxed text-neutral-400">
+            Agenda tu consulta desde el celular sin llamadas ni filas de espera. Recibes tu
+            comprobante al instante y te recordamos tu hora antes de asistir.
+          </p>
         </motion.div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map((item, i) => (
-            <TiltCard key={item.id} item={item} index={i} />
+          {BENEFITS.map((item, i) => (
+            <BenefitCard key={item.id} item={item} index={i} />
           ))}
         </div>
 
-        {/* Tarjetas con movimiento ligado al scroll */}
+        {/* Vista limpia de beneficios reales para el cliente */}
         <div className="mt-8 grid gap-5 lg:grid-cols-2">
           <motion.div
             style={{ x: leftX }}
-            className="rounded-2xl border border-white/10 bg-[#1A1C20] p-6"
+            className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#181A1F] p-6 sm:p-7"
           >
-            <div className="flex items-center justify-between gap-2">
-              <code className="font-mono text-xs text-[#00D2D3]">
-                PostgreSQL · citas_inicio_activa
-              </code>
-              <span className="rounded-full bg-[#00D2D3]/15 px-3 py-1 font-mono text-[11px] font-bold text-[#00D2D3]">
-                CONCURRENCIA
-              </span>
-            </div>
-
-            <div className="mt-4 space-y-2.5">
-              <div className="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3 text-sm">
-                <div>
-                  <strong className="block text-white">Persona A · 10:00:00.120</strong>
-                  <small className="text-neutral-400">Reserva guardada primero</small>
-                </div>
-                <span className="rounded-full bg-[#00D2D3]/20 px-3 py-1 font-mono text-xs font-bold text-[#00D2D3]">
-                  201 OK
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#00D2D3]">
+                  <CheckCircle2 className="h-4 w-4" />
+                  Confirmación inmediata
+                </span>
+                <span className="rounded-full bg-[#00D2D3]/15 px-3 py-1 text-[11px] font-bold text-[#00D2D3]">
+                  Horario protegido
                 </span>
               </div>
 
-              <motion.div
-                animate={choqueProbado ? { x: [-5, 5, -4, 4, 0] } : { x: 0 }}
-                transition={{ duration: 0.3 }}
-                className="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3 text-sm"
-              >
-                <div>
-                  <strong className="block text-white">Persona B · 10:00:00.124</strong>
-                  <small className="text-neutral-400">Mismo bloque horario</small>
-                </div>
-                <span className="rounded-full bg-red-500/20 px-3 py-1 font-mono text-xs font-bold text-red-300">
-                  409 OCUPADO
-                </span>
-              </motion.div>
+              <h3 className="mt-4 text-xl font-bold tracking-tight text-white">
+                Tu hora queda asegurada al momento de confirmar
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-neutral-400">
+                Apenas completas tu reserva, el bloque se marca como ocupado para que nadie
+                más pueda tomarlo y recibes tu comprobante al instante.
+              </p>
+
+              <ul className="mt-5 space-y-2.5 text-sm text-neutral-300">
+                <li className="flex items-center gap-2.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#00D2D3]" />
+                  Resumen con fecha y hora en horario de Chile
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#00D2D3]" />
+                  Opción para agregar la cita a Google Calendar o Apple Calendar
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#00D2D3]" />
+                  Aviso automático por correo y recordatorios por WhatsApp
+                </li>
+              </ul>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.96 }}
-                onClick={() => setChoqueProbado((v) => !v)}
-                className="rounded-full bg-[#00D2D3] px-4 py-2 text-xs font-black text-[#121316] hover:bg-white"
+            <div className="mt-6 pt-4 border-t border-white/[0.07]">
+              <Link
+                href={RUTA_AGENDAR}
+                className="inline-flex items-center gap-2 text-sm font-bold text-[#00D2D3] transition-colors hover:text-white"
               >
-                {choqueProbado ? "Reiniciar prueba" : "Simular choque simultáneo"}
-              </motion.button>
-              <span className="text-xs text-neutral-400">
-                {choqueProbado
-                  ? "Persona B ve al instante los horarios libres."
-                  : "Índice único sobre estado <> 'cancelada'"}
-              </span>
+                Ver horarios disponibles
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
           </motion.div>
 
           <motion.div
             style={{ x: rightX }}
-            className="rounded-2xl border border-white/10 bg-[#1A1C20] p-6"
+            className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#181A1F] p-6 sm:p-7"
           >
-            <div className="flex items-center justify-between gap-2">
-              <code className="font-mono text-xs text-neutral-300">/cita/9f3a-b2c1</code>
-              <span
-                className={`rounded-full px-3 py-1 font-mono text-[11px] font-bold ${
-                  citaCancelada
-                    ? "bg-red-500/20 text-red-300"
-                    : "bg-[#00D2D3]/20 text-[#00D2D3]"
-                }`}
-              >
-                {citaCancelada ? "CANCELADA" : "CONFIRMADA"}
-              </span>
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-300">
+                  <CalendarCheck2 className="h-4 w-4 text-[#00D2D3]" />
+                  Gestión desde tu enlace personal
+                </span>
+                <span
+                  className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+                    cancelada
+                      ? "bg-red-500/20 text-red-300"
+                      : "bg-[#00D2D3]/15 text-[#00D2D3]"
+                  }`}
+                >
+                  {cancelada ? "Hora liberada" : "Confirmada"}
+                </span>
+              </div>
+
+              <div className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.03] p-4">
+                <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                  <Clock className="h-4 w-4 text-[#00D2D3]" />
+                  <span>Ejemplo de vista del cliente</span>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-neutral-400">
+                  {cancelada
+                    ? "Si cancelas con anticipación, el horario vuelve a quedar libre automáticamente para que otra persona pueda reservarlo."
+                    : "Desde el enlace que recibes por correo o WhatsApp puedes revisar el estado de tu cita, cambiarla o cancelarla sin registrarte."}
+                </p>
+              </div>
             </div>
 
-            <div className="mt-4 rounded-xl bg-white/5 p-4">
-              <strong className="block text-base text-white">
-                Lunes 14 de diciembre · 10:00 h
-              </strong>
-              <p className="mt-1 text-sm text-neutral-400">
-                {citaCancelada
-                  ? "El bloque de las 10:00 volvió a quedar disponible en el calendario."
-                  : "Camila Pérez · +56 9 8421 0000 · Bloque de 30 min"}
-              </p>
-            </div>
-
-            <div className="mt-4 flex flex-wrap gap-2.5">
+            <div className="mt-6 flex flex-wrap gap-2.5">
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.96 }}
-                onClick={() => setCitaCancelada(false)}
-                className="rounded-full border border-white/20 px-4 py-2 text-xs font-bold text-white hover:bg-white/10"
+                onClick={() => setEstadoDemo("confirmada")}
+                className={`rounded-full px-4 py-2 text-xs font-bold transition-colors ${
+                  !cancelada
+                    ? "bg-[#00D2D3] text-[#121316]"
+                    : "border border-white/15 text-neutral-200 hover:bg-white/10"
+                }`}
               >
-                Reagendar hora
+                Ver confirmada
               </motion.button>
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.96 }}
-                onClick={() => setCitaCancelada(true)}
-                className="rounded-full bg-red-500/20 px-4 py-2 text-xs font-bold text-red-300 hover:bg-red-500/30"
+                onClick={() => setEstadoDemo("cancelada")}
+                className={`rounded-full px-4 py-2 text-xs font-bold transition-colors ${
+                  cancelada
+                    ? "bg-red-500/25 text-red-200"
+                    : "border border-white/15 text-neutral-200 hover:bg-red-500/20 hover:text-red-200"
+                }`}
               >
-                {citaCancelada ? "Bloque liberado ✓" : "Cancelar y liberar"}
+                Ver cancelación
               </motion.button>
             </div>
           </motion.div>

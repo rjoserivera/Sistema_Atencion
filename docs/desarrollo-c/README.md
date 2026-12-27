@@ -138,7 +138,7 @@ Bitácora de la funcionalidad **C**: el cliente gestiona su cita por token (canc
 - `npx tsc --noEmit` sin errores.
 - `/admin/panel` sin sesión → redirige a `/admin/login` (middleware).
 - Login con credenciales incorrectas → "Correo o contraseña incorrectos."
-- Login con `admin@negocio.cl` / `admin123` → accede al panel.
+- Login con `admin@negocio.cl` (contraseña gestionada en Supabase Auth, no se incluye en el repositorio) → accede al panel.
 - `/cita/token-invalido-123` → "No encontramos esta cita" (404).
 - Token válido carga datos reales de Supabase.
 - Cancelar cita futura desde M04 → estado cambia en DB y la UI confirma.

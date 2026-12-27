@@ -32,7 +32,7 @@ Implementado mediante el componente `LoginAdminForm` (`src/components/gestion/Lo
   - Contraseña obligatoria con un mínimo de **6 caracteres**.
   - Mensajes de error por campo asociados con `aria-invalid` y `aria-describedby`.
 - **Simulación de inicio de sesión (mock):**
-  - Credenciales de demostración: `admin@negocio.cl` / `admin123` (incluye botón *Autocompletar credenciales demo* para pruebas rápidas).
+  - Credenciales de demostración: `admin@negocio.cl` / *(contraseña eliminada por seguridad; solicitar por canal interno privado)*.
   - Al enviar credenciales válidas, espera una simulación de `600 ms`, guarda la sesión en `localStorage` (`guardarSesionAdmin`) y redirige con `router.replace("/admin/panel")`.
   - Si las credenciales no coinciden, muestra un mensaje de alerta (`role="alert"`), conserva el correo, limpia la contraseña y devuelve el foco al campo de clave.
 

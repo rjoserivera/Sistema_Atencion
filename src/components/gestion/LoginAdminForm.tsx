@@ -9,7 +9,6 @@ import {
   type KeyboardEvent,
 } from "react";
 import { useRouter } from "next/navigation";
-<<<<<<< HEAD
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
@@ -26,47 +25,10 @@ import {
   Radio,
   ShieldCheck,
 } from "lucide-react";
-import {
-  iniciarSesionAdmin,
-  solicitarRecuperacionClave,
-  useSesionAdmin,
-} from "./sesion-mock";
 import { AdminLoginNavbar } from "./AdminLoginNavbar";
 import { RelojMascota } from "./RelojMascota";
 import "./login-den.css";
-=======
-import { CREDENCIALES_DEMO } from "./sesion-mock";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
-
-type Tema = "claro" | "oscuro";
-const EVENTO_TEMA = "sistema-atencion-tema-cambio";
-
-function suscribirTema(callback: () => void): () => void {
-  if (typeof window === "undefined") return () => {};
-  const onChange = () => callback();
-  window.addEventListener("storage", onChange);
-  window.addEventListener(EVENTO_TEMA, onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(EVENTO_TEMA, onChange);
-  };
-}
-
-function obtenerTemaActual(): Tema {
-  if (typeof window === "undefined") return "claro";
-  try {
-    const guardado = window.localStorage.getItem("tema");
-    if (guardado === "oscuro" || guardado === "claro") {
-      return guardado;
-    }
-  } catch {
-    // Ignorar errores de almacenamiento
-  }
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "oscuro"
-    : "claro";
-}
->>>>>>> origin/cristianm/21-12-2026/autenticacion-gestion
 
 interface ErroresFormulario {
   correo?: string;
@@ -95,8 +57,6 @@ function validarCampos(correo: string, clave: string): ErroresFormulario {
   return errores;
 }
 
-<<<<<<< HEAD
-=======
 async function iniciarSesionSupabase(
   correo: string,
   clave: string
@@ -120,7 +80,7 @@ async function iniciarSesionSupabase(
   return { ok: true };
 }
 
->>>>>>> origin/cristianm/21-12-2026/autenticacion-gestion
+
 export function LoginAdminForm() {
   const router = useRouter();
   const reducido = useReducedMotion();
@@ -131,7 +91,6 @@ export function LoginAdminForm() {
   const mascotRef = useRef<SVGSVGElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const { hidratado, sesion } = useSesionAdmin();
   const [modo, setModo] = useState<"login" | "recuperar" | "bienvenida">("login");
   const [usuarioBienvenida, setUsuarioBienvenida] = useState<string | null>(null);
   const [correo, setCorreo] = useState("");
@@ -161,9 +120,9 @@ export function LoginAdminForm() {
   const kickEyesRef = useRef<() => void>(() => {});
 
   const mostrarBienvenida =
-    modo === "bienvenida" || (!cargando && hidratado && Boolean(sesion));
+    modo === "bienvenida";
   const nombreBienvenida =
-    usuarioBienvenida || sesion?.nombre || sesion?.correo || "Usuario";
+    usuarioBienvenida || correo.trim() || "Usuario";
 
   const estadoMascota: "idle" | "cover" | "peek" | "happy" =
     mascotaFeliz || mostrarBienvenida
@@ -392,19 +351,20 @@ export function LoginAdminForm() {
     setCargando(true);
 
     try {
-      const resultado = await iniciarSesionAdmin(correo, clave);
+      const resultado = await iniciarSesionSupabase(correo, clave);
 
-      if (resultado.error) {
-        setErrorGeneral(resultado.error);
+      if (!resultado.ok) {
+        setErrorGeneral(resultado.mensaje ?? "Error al iniciar sesión.");
         dispararSacudida();
         setCargando(false);
         return;
       }
 
       await animarPuertaExito();
-      setUsuarioBienvenida(resultado.nombre || correo.trim());
+      setUsuarioBienvenida(correo.trim());
       setModo("bienvenida");
       setCargando(false);
+      router.replace("/admin/panel");
     } catch {
       setErrorGeneral("Error de conexión con Supabase. Intenta nuevamente.");
       dispararSacudida();
@@ -432,11 +392,11 @@ export function LoginAdminForm() {
     setErrores({});
     setCargando(true);
 
-<<<<<<< HEAD
     try {
-      const resultado = await solicitarRecuperacionClave(correoLimpio);
-      if (resultado.error) {
-        setErrorGeneral(resultado.error);
+      const supabase = createBrowserSupabaseClient();
+      const { error } = await supabase.auth.resetPasswordForEmail(correoLimpio);
+      if (error) {
+        setErrorGeneral("Error al enviar el enlace. Intenta nuevamente.");
         dispararSacudida();
         setCargando(false);
         return;
@@ -450,13 +410,6 @@ export function LoginAdminForm() {
       setErrorGeneral("Error al conectar con Supabase. Intenta nuevamente.");
       dispararSacudida();
       setCargando(false);
-=======
-    const resultado = await iniciarSesionSupabase(correo, clave);
-
-    if (resultado.ok) {
-      router.replace("/admin/panel");
-      return;
->>>>>>> origin/cristianm/21-12-2026/autenticacion-gestion
     }
   }
 
@@ -500,7 +453,6 @@ export function LoginAdminForm() {
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="hidden flex-col gap-5 rounded-3xl border border-[#00D2D3]/35 bg-gradient-to-br from-[#ECFDFE] via-[#DDF9FA] to-[#CCF4F5] p-6 shadow-lg shadow-[#00D2D3]/10 lg:col-span-5 lg:flex dark:border-[#00D2D3]/25 dark:from-[#0D2124] dark:via-[#0F262A] dark:to-[#0A191C] dark:shadow-black/30"
           >
-<<<<<<< HEAD
             <div className="flex items-center justify-between border-b border-[#0891B2]/15 pb-4 dark:border-[#00D2D3]/20">
               <div>
                 <span className="font-mono text-[10px] font-bold tracking-[0.16em] text-[#0891B2] uppercase dark:text-[#00D2D3]">
@@ -513,30 +465,6 @@ export function LoginAdminForm() {
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#121316] text-[#00D2D3] dark:bg-[#00D2D3] dark:text-[#121316]">
                 <CalendarClock className="h-5 w-5" />
               </span>
-=======
-            <h1 className="text-2xl font-semibold">Iniciar sesión</h1>
-            <p className="mt-1 text-sm text-[#5B6B79] dark:text-[#9AACB8]">
-              Acceso solo para administradores.
-            </p>
-
-            {/* Credenciales ficticias de prueba */}
-            <div className="mt-4 rounded-lg border border-[#C9E1E4] bg-[#F2F8F9] p-3 text-xs text-[#14202B] dark:border-[#244B52] dark:bg-[#10262A] dark:text-[#D5E6E9]">
-              <p className="font-semibold text-[#0F4C55] dark:text-[#6CC0CC]">
-                Credenciales de prueba (Supabase Auth)
-              </p>
-              <p className="mt-1">
-                Correo: <code className="font-mono">{CREDENCIALES_DEMO.correo}</code>
-                <br />
-                Contraseña: <code className="font-mono">{CREDENCIALES_DEMO.clave}</code>
-              </p>
-              <button
-                type="button"
-                onClick={rellenarDemo}
-                className="mt-2 font-medium text-[#0F4C55] underline hover:no-underline dark:text-[#6CC0CC]"
-              >
-                Autocompletar credenciales demo
-              </button>
->>>>>>> origin/cristianm/21-12-2026/autenticacion-gestion
             </div>
 
             <div className="grid gap-3">

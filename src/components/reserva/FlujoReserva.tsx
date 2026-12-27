@@ -23,7 +23,7 @@ function subirAlInicio() {
 }
 
 /**
- * Paso a paso de la reserva: M01 → M02 → M03, con estado local (mock).
+ * Paso a paso de la reserva: M01 → M02 → M03 conectado a las APIs reales.
  * Cada paso queda en el historial (?paso=2, ?paso=3), así el botón Atrás del
  * navegador vuelve al paso anterior en vez de salir de la página.
  */

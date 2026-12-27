@@ -4,7 +4,15 @@ import Link from 'next/link';
 import { DURACION_CITA_MINUTOS } from './datos-mock';
 import type { DatosCliente, ResultadoCita } from './FormularioDatos';
 import type { SeleccionFechaHora } from './SelectorFechaHora';
-import { aHora, aInstanteUTC, aMinutos, conMayusculaInicial, fechaLarga } from './fechas';
+import {
+  aHora,
+  aInstanteUTC,
+  aMinutos,
+  conMayusculaInicial,
+  fechaLarga,
+  formatearFechaSantiago,
+  formatearHoraSantiago,
+} from './fechas';
 
 interface ConfirmacionProps {
   seleccion: SeleccionFechaHora;
@@ -57,11 +65,15 @@ function enlaceArchivoIcs(seleccion: SeleccionFechaHora, inicio: Date, fin: Date
 }
 
 /** M03 · Confirmación */
-export function Confirmacion({ seleccion, datos }: ConfirmacionProps) {
-  const fecha = conMayusculaInicial(fechaLarga(seleccion.fecha)).replace(/ de \d{4}$/, '');
-  const horaFin = aHora(aMinutos(seleccion.hora) + DURACION_CITA_MINUTOS);
-  const inicio = aInstanteUTC(seleccion.fecha, seleccion.hora);
-  const fin = aInstanteUTC(seleccion.fecha, horaFin);
+export function Confirmacion({ seleccion, datos, cita }: ConfirmacionProps) {
+  const fechaMostrar = cita?.inicio ? formatearFechaSantiago(cita.inicio) : seleccion.fecha;
+  const horaInicio = cita?.inicio ? formatearHoraSantiago(cita.inicio) : seleccion.hora;
+  const horaFin = cita?.fin
+    ? formatearHoraSantiago(cita.fin)
+    : aHora(aMinutos(seleccion.hora) + DURACION_CITA_MINUTOS);
+  const fecha = conMayusculaInicial(fechaLarga(fechaMostrar)).replace(/ de \d{4}$/, '');
+  const inicio = cita?.inicio ? new Date(cita.inicio) : aInstanteUTC(seleccion.fecha, seleccion.hora);
+  const fin = cita?.fin ? new Date(cita.fin) : aInstanteUTC(seleccion.fecha, horaFin);
   const claseBotonSecundario =
     'inline-flex h-11 items-center justify-center gap-2 rounded-full border border-zinc-300 px-4 text-sm font-medium text-zinc-800 transition-colors hover:border-blue-600 hover:text-blue-700 dark:border-zinc-700 dark:text-zinc-100 dark:hover:border-blue-400 dark:hover:text-blue-300';
 
@@ -84,7 +96,7 @@ export function Confirmacion({ seleccion, datos }: ConfirmacionProps) {
       <div>
         <p className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">{fecha}</p>
         <p className="text-base text-zinc-700 dark:text-zinc-300">
-          {seleccion.hora} a {horaFin} · {DURACION_CITA_MINUTOS} minutos
+          {horaInicio} a {horaFin} · {DURACION_CITA_MINUTOS} minutos
         </p>
       </div>
 
@@ -115,6 +127,17 @@ export function Confirmacion({ seleccion, datos }: ConfirmacionProps) {
           <p>Recibirás recordatorios por WhatsApp 24 h y 2 h antes.</p>
         ) : (
           <p>No te enviaremos recordatorios por WhatsApp porque no aceptaste los avisos.</p>
+        )}
+        {cita?.token_gestion && (
+          <p className="pt-1">
+            ¿Necesitas cambiarla o cancelarla?{' '}
+            <Link
+              href={`/cita/${cita.token_gestion}`}
+              className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-800 dark:text-blue-300"
+            >
+              Gestionar mi cita
+            </Link>
+          </p>
         )}
       </div>
 

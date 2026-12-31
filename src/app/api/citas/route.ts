@@ -24,6 +24,7 @@ import {
   fechaLarga,
 } from '@/lib/fechas';
 import { enviarCorreoConfirmacion } from '@/lib/notificaciones/correo';
+import { enviarWhatsAppConfirmacion } from '@/lib/notificaciones/whatsapp';
 import {
   normalizarTelefonoInternacional,
   validarCorreoCliente,
@@ -282,7 +283,38 @@ export async function POST(req: NextRequest) {
       );
 
     if (errNotificacion) {
-      console.error('[POST /api/citas] Error registrando notificación:', errNotificacion);
+      console.error('[POST /api/citas] Error registrando notificación correo:', errNotificacion);
+    }
+
+    // 8. Enviar WhatsApp de confirmación (RF05) solo si el cliente acepta avisos (RN08)
+    let resultadoWhatsApp = null;
+    if (aceptaAvisos) {
+      resultadoWhatsApp = await enviarWhatsAppConfirmacion({
+        telefono: telefonoNormalizado,
+        nombreCliente: nombre,
+        fechaLegible: conMayusculaInicial(fechaLarga(fecha)),
+        horaInicio: hora,
+        horaFin,
+        urlGestion,
+      });
+
+      const { error: errNotifWa } = await supabase
+        .from('notificaciones')
+        .upsert(
+          {
+            cita_id: cita.id,
+            tipo: 'confirmacion',
+            canal: 'whatsapp',
+            estado: resultadoWhatsApp.estado,
+            detalle_error: resultadoWhatsApp.detalleError,
+            enviada_en: resultadoWhatsApp.enviadaEn,
+          },
+          { onConflict: 'cita_id,tipo,canal' },
+        );
+
+      if (errNotifWa) {
+        console.error('[POST /api/citas] Error registrando notificación whatsapp:', errNotifWa);
+      }
     }
 
     return NextResponse.json(
@@ -297,11 +329,12 @@ export async function POST(req: NextRequest) {
           fecha,
         },
         cliente: { id: clienteId },
-        notificacion: {
-          canal: 'correo',
-          tipo: 'confirmacion',
-          estado: resultadoCorreo.estado,
-        },
+        notificaciones: [
+          { canal: 'correo', tipo: 'confirmacion', estado: resultadoCorreo.estado },
+          ...(resultadoWhatsApp
+            ? [{ canal: 'whatsapp', tipo: 'confirmacion', estado: resultadoWhatsApp.estado }]
+            : []),
+        ],
       },
       { status: 201 },
     );
